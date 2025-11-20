@@ -121,10 +121,6 @@ export function TransactionEntry({ accounts, entries, accountingPeriods = [], on
   }
 
   const validatePaymentMethod = (value: string): boolean => {
-    if (!value.trim()) {
-      setPaymentMethodError('Payment method is required')
-      return false
-    }
     setPaymentMethodError('')
     return true
   }
@@ -152,10 +148,9 @@ export function TransactionEntry({ accounts, entries, accountingPeriods = [], on
   const handleParseTransaction = async () => {
     const isTypeValid = validateTransactionType(transactionType)
     const isAmountValid = validateAmount(amount)
-    const isPaymentValid = validatePaymentMethod(paymentMethod)
     const isDateValid = validateDate(date)
     
-    if (!isTypeValid || !isAmountValid || !isPaymentValid) {
+    if (!isTypeValid || !isAmountValid) {
       toast.error('Please fill in all required fields')
       return
     }
@@ -298,8 +293,8 @@ export function TransactionEntry({ accounts, entries, accountingPeriods = [], on
           <div className="flex flex-col items-center">
             <div className="w-full flex items-center justify-between mb-3">
               <div>
-                <CardTitle>Flexible Transaction Entry</CardTitle>
-                <CardDescription>Describe any business transaction - government fees, invoices, purchases, and more</CardDescription>
+                <CardTitle>AI-Powered Transaction Entry</CardTitle>
+                <CardDescription>Describe any business transaction naturally - the AI understands everything from invoices to government fees</CardDescription>
               </div>
             </div>
             <Button
@@ -324,12 +319,20 @@ export function TransactionEntry({ accounts, entries, accountingPeriods = [], on
                 <div className="mt-3 text-sm">
                   <strong>Required Information:</strong>
                   <ul className="list-disc list-inside mt-1 space-y-1">
-                    <li>Transaction type (what happened)</li>
-                    <li>Amount (how much money)</li>
-                    <li>Payment method (how it was paid/received)</li>
+                    <li><strong>What happened</strong> - Describe the transaction naturally</li>
+                    <li><strong>Amount</strong> - How much money was involved</li>
                   </ul>
                   <div className="mt-2 p-2 bg-background/50 rounded">
-                    <strong>💡 Flexible Entry:</strong> Don't worry if your transaction is unusual! The system supports all types of business transactions including government fees, stamp duties, invoice collections, and unique scenarios. Just describe what happened.
+                    <strong>💡 Maximum Flexibility:</strong> This system understands ANY business transaction! Government fees, stamp duties, invoice collections, reimbursements, accruals - just describe what happened in plain language. The AI will figure out the right accounts, even for unusual scenarios.
+                  </div>
+                  <div className="mt-2 p-2 bg-primary/10 rounded text-xs">
+                    <strong>Examples:</strong>
+                    <ul className="list-disc list-inside mt-1 space-y-0.5">
+                      <li>"Issued invoice to collect stamping fees from LHDN"</li>
+                      <li>"Paid government regulatory fee for business license"</li>
+                      <li>"Received payment from customer for services rendered"</li>
+                      <li>"Accrued monthly rent expense"</li>
+                    </ul>
                   </div>
                 </div>
               </AlertDescription>
@@ -388,49 +391,26 @@ export function TransactionEntry({ accounts, entries, accountingPeriods = [], on
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="space-y-2">
                 <Label htmlFor="transaction-type" className="flex items-center gap-1">
-                  Transaction Type <span className="text-destructive">*</span>
+                  What happened? <span className="text-destructive">*</span>
                 </Label>
-                <Select
+                <Input
+                  id="transaction-type"
+                  data-tour="transaction-input"
+                  placeholder="e.g., Issued invoice to collect stamping fees from LHDN"
                   value={transactionType}
-                  onValueChange={(value) => {
-                    setTransactionType(value)
-                    if (value) setTransactionTypeError('')
+                  onChange={(e) => {
+                    setTransactionType(e.target.value)
+                    if (e.target.value) setTransactionTypeError('')
                   }}
-                >
-                  <SelectTrigger 
-                    id="transaction-type"
-                    data-tour="transaction-input"
-                    className={transactionTypeError ? 'border-destructive' : ''}
-                  >
-                    <SelectValue placeholder="Select type..." />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Received payment">Received payment</SelectItem>
-                    <SelectItem value="Made payment">Made payment</SelectItem>
-                    <SelectItem value="Paid for">Paid for</SelectItem>
-                    <SelectItem value="Purchased">Purchased</SelectItem>
-                    <SelectItem value="Sold">Sold</SelectItem>
-                    <SelectItem value="Received">Received</SelectItem>
-                    <SelectItem value="Deposited">Deposited</SelectItem>
-                    <SelectItem value="Withdrew">Withdrew</SelectItem>
-                    <SelectItem value="Transferred">Transferred</SelectItem>
-                    <SelectItem value="Invested">Invested</SelectItem>
-                    <SelectItem value="Paid government fee">Paid government fee</SelectItem>
-                    <SelectItem value="Paid stamp duty">Paid stamp duty</SelectItem>
-                    <SelectItem value="Paid tax">Paid tax</SelectItem>
-                    <SelectItem value="Issued invoice">Issued invoice</SelectItem>
-                    <SelectItem value="Collected fee">Collected fee</SelectItem>
-                    <SelectItem value="Charged">Charged</SelectItem>
-                    <SelectItem value="Accrued">Accrued</SelectItem>
-                    <SelectItem value="Refunded">Refunded</SelectItem>
-                    <SelectItem value="Reimbursed">Reimbursed</SelectItem>
-                    <SelectItem value="Borrowed">Borrowed</SelectItem>
-                    <SelectItem value="Repaid loan">Repaid loan</SelectItem>
-                  </SelectContent>
-                </Select>
+                  onBlur={(e) => validateTransactionType(e.target.value)}
+                  className={transactionTypeError ? 'border-destructive' : ''}
+                />
                 {transactionTypeError && (
                   <p className="text-xs text-destructive">{transactionTypeError}</p>
                 )}
+                <p className="text-xs text-muted-foreground">
+                  Describe the transaction naturally - be as specific as you want
+                </p>
               </div>
 
               <div className="space-y-2">
@@ -460,34 +440,25 @@ export function TransactionEntry({ accounts, entries, accountingPeriods = [], on
 
               <div className="space-y-2">
                 <Label htmlFor="payment-method" className="flex items-center gap-1">
-                  Payment Method <span className="text-destructive">*</span>
+                  How was it paid/received? <span className="text-muted-foreground text-xs font-normal ml-1">(optional)</span>
                 </Label>
-                <Select
+                <Input
+                  id="payment-method"
+                  placeholder="e.g., bank transfer, cash, credit card, invoice"
                   value={paymentMethod}
-                  onValueChange={(value) => {
-                    setPaymentMethod(value)
-                    if (value) setPaymentMethodError('')
+                  onChange={(e) => {
+                    setPaymentMethod(e.target.value)
+                    if (e.target.value) setPaymentMethodError('')
                   }}
-                >
-                  <SelectTrigger 
-                    id="payment-method"
-                    className={paymentMethodError ? 'border-destructive' : ''}
-                  >
-                    <SelectValue placeholder="Select method..." />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="cash">Cash</SelectItem>
-                    <SelectItem value="check">Check</SelectItem>
-                    <SelectItem value="bank transfer">Bank Transfer</SelectItem>
-                    <SelectItem value="credit card">Credit Card</SelectItem>
-                    <SelectItem value="debit card">Debit Card</SelectItem>
-                    <SelectItem value="wire transfer">Wire Transfer</SelectItem>
-                    <SelectItem value="online payment">Online Payment</SelectItem>
-                  </SelectContent>
-                </Select>
+                  onBlur={(e) => e.target.value && validatePaymentMethod(e.target.value)}
+                  className={paymentMethodError ? 'border-destructive' : ''}
+                />
                 {paymentMethodError && (
                   <p className="text-xs text-destructive">{paymentMethodError}</p>
                 )}
+                <p className="text-xs text-muted-foreground">
+                  Optional, but helps the AI understand the transaction better
+                </p>
               </div>
             </div>
 
@@ -511,7 +482,7 @@ export function TransactionEntry({ accounts, entries, accountingPeriods = [], on
           <div className="flex gap-3">
             <Button
               onClick={handleParseTransaction}
-              disabled={isProcessing || !transactionType || !amount || !paymentMethod}
+              disabled={isProcessing || !transactionType || !amount}
               className="flex-1"
             >
               <Sparkle className="w-4 h-4 mr-2" />

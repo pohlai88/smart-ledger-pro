@@ -14,7 +14,7 @@ export async function parseNaturalLanguageTransaction(
     `${acc.code} - ${acc.name} (${acc.type})`
   ).join('\n')
   
-  const promptText = `You are a practical accountant who helps create accurate double-entry journal entries. Parse this transaction and identify the appropriate accounts.
+  const promptText = `You are a practical accountant who understands ALL types of business transactions. Parse this transaction and identify the appropriate accounts.
 
 Transaction: "${description}"
 
@@ -28,45 +28,55 @@ Apply these basic accounting principles:
 - Revenue increase: Credit
 - Expenses increase: Debit
 
-Be flexible and practical:
-- Focus on substance over form - understand what really happened economically
-- Support diverse transaction types including government fees, stamp duties, regulatory charges, and unique business scenarios
-- Don't reject transactions just because they're unusual - if it's a real business transaction, find the right accounts
-- For government fees (like LHDN stamping), taxes, or regulatory charges, use appropriate expense or liability accounts
-- Be creative with account selection when exact matches don't exist - pick the closest reasonable option
+CRITICAL INSTRUCTIONS - Maximum Flexibility:
+1. UNDERSTAND THE SUBSTANCE: Focus on what REALLY happened economically, not just the words used
+2. SUPPORT ALL SCENARIOS: This includes:
+   - Invoicing to collect government fees (e.g., "Unicorn SDB issued invoice to collect stamping fees paid to LHDN")
+   - Government fees, stamp duties, regulatory charges
+   - Reimbursements, accruals, deferrals
+   - Inter-company transactions, related party transactions
+   - Any other legitimate business transaction
+3. BE PRACTICAL: If the perfect account doesn't exist, choose the closest reasonable alternative
+4. THINK CREATIVELY: Real businesses have diverse, complex transactions that may not fit textbook examples
+5. NEVER REJECT: If it's a real business transaction, find a way to record it properly
+
+SPECIAL CASES:
+- For "issued invoice to collect X from Y": This is typically a RECEIVABLE (Asset, debit) and REVENUE or LIABILITY REDUCTION (credit)
+- For "paid X to Y": This is typically CASH decrease (Asset, credit) and EXPENSE increase (Expense, debit) or LIABILITY reduction (Liability, debit)
+- For "accrued X": This is typically EXPENSE (debit) and LIABILITY (credit)
+- For government fees being collected ON BEHALF of government: Consider if this is revenue or a pass-through liability
 
 Return a JSON object with this structure:
 {
-  "reasoning": "Brief explanation of what happened in this transaction and why these accounts make sense",
+  "reasoning": "Clear explanation of what happened economically and why these accounts make sense for this specific transaction",
   "confidence": 85,
   "lines": [
     {
       "accountCode": "1010",
       "debit": 1000,
       "credit": 0,
-      "explanation": "Cash increases (Asset) → Debit",
+      "explanation": "Brief explanation of why this account and side",
       "mfrsReference": "MFRS 107",
-      "reasoning": "Cash received from transaction",
+      "reasoning": "Detailed reasoning for this specific line",
       "lineConfidence": 95
     },
     {
       "accountCode": "4010",
       "debit": 0,
       "credit": 1000,
-      "explanation": "Revenue increases → Credit",
+      "explanation": "Brief explanation of why this account and side",
       "mfrsReference": "MFRS 115",
-      "reasoning": "Income earned from providing services/goods",
+      "reasoning": "Detailed reasoning for this specific line",
       "lineConfidence": 92
     }
   ]
 }
 
-Important rules:
-- Ensure debits equal credits (this is mandatory)
-- Use exact account codes from the list above
-- If the perfect account doesn't exist, use the closest reasonable alternative
-- Be practical - real businesses have diverse transactions that may not fit textbook examples
-- MFRS references are helpful but not required to be perfect - use your best judgment`
+MANDATORY RULES:
+- Ensure debits EXACTLY equal credits (this is non-negotiable)
+- Use ONLY account codes from the list above
+- Be practical and flexible - find the best available accounts
+- MFRS references should be your best judgment based on the transaction type`
 
   const model = 'gpt-4o'
   

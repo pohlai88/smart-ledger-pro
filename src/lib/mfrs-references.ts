@@ -298,7 +298,7 @@ export function getMFRSReferenceForAccount(accountCode: string, accountName: str
       }
     }
     
-    if (name.includes('receivable') || name.includes('debtor')) {
+    if (name.includes('receivable') || name.includes('debtor') || name.includes('amount due') || name.includes('trade debtors')) {
       return {
         mfrsReference: 'MFRS 109',
         reasoning: 'Trade receivables are financial assets under MFRS 109, measured at amortized cost with expected credit loss (ECL) model applied',
@@ -446,10 +446,10 @@ export function getMFRSReferenceForAccount(accountCode: string, accountName: str
   }
   
   if (accountType === 'Revenue') {
-    if (name.includes('service fee') || name.includes('processing fee') || name.includes('handling fee') || context.includes('fee')) {
+    if (name.includes('service fee') || name.includes('processing fee') || name.includes('handling fee') || name.includes('collection fee') || name.includes('stamping') || context.includes('fee') || context.includes('collect')) {
       return {
         mfrsReference: 'MFRS 115',
-        reasoning: 'Service and processing fees recognized as revenue when services provided per MFRS 115',
+        reasoning: 'Service and collection fees recognized as revenue when services provided or when control transfers per MFRS 115',
         confidence: 94,
         kpmgDisclosure: 'Disclose nature of services, timing of revenue recognition, and fee structure'
       }
