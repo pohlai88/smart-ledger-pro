@@ -1,4 +1,4 @@
-export type AccountingStandard = 'IFRS' | 'GAAP'
+export type AccountingStandard = 'IFRS' | 'GAAP' | 'MFRS'
 
 export type AccountType = 
   | 'Asset' 

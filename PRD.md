@@ -13,11 +13,11 @@ A comprehensive accounting application that combines intelligent transaction pro
 ## Essential Features
 
 ### Chart of Accounts Management
-- **Functionality**: Create, import (CSV/Excel), and organize hierarchical chart of accounts with support for multiple accounting standards (IFRS/GAAP)
-- **Purpose**: Establishes the foundation for all accounting operations and ensures compliance with chosen standard
-- **Trigger**: User clicks "Setup Chart of Accounts" or imports file
-- **Progression**: Select standard → Import/manual entry → Validate structure → Assign account types → Save configuration → View organized chart
-- **Success criteria**: All accounts have valid codes, types, and parent relationships; standards compliance rules applied
+- **Functionality**: Create, import (CSV/Excel), and organize hierarchical chart of accounts with support for multiple accounting standards (IFRS/GAAP/MFRS) with KPMG-recommended templates
+- **Purpose**: Establishes the foundation for all accounting operations and ensures compliance with chosen standard using industry best practices
+- **Trigger**: User clicks "Setup Chart of Accounts", "KPMG Recommended", or imports file
+- **Progression**: Select standard (GAAP/IFRS/MFRS) → Review KPMG recommendations and framework comparison → Import template or manual entry → Validate structure → Assign account types → Save configuration → View organized chart
+- **Success criteria**: All accounts have valid codes, types, and parent relationships; standards compliance rules applied; users understand framework trade-offs through KPMG guidance
 
 ### Natural Language Transaction Entry
 - **Functionality**: Parse plain English descriptions and generate double-entry journal entries using LLM

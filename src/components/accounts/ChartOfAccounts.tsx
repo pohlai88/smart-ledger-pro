@@ -5,12 +5,15 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
-import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Plus, UploadSimple, Table as TableIcon, Trash } from '@phosphor-icons/react'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { ScrollArea } from '@/components/ui/scroll-area'
+import { Plus, UploadSimple, Table as TableIcon, Trash, Lightbulb, CheckCircle, Warning } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import type { Account, AccountType, AccountingStandard } from '@/lib/types'
 import { generateId, parseCSV } from '@/lib/accounting'
+import { kpmgRecommendations, generateKPMGAccountSet } from '@/lib/kpmg-templates'
 
 interface ChartOfAccountsProps {
   accounts: Account[]
@@ -28,6 +31,8 @@ export function ChartOfAccounts({
 }: ChartOfAccountsProps) {
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
   const [isImportDialogOpen, setIsImportDialogOpen] = useState(false)
+  const [isKPMGDialogOpen, setIsKPMGDialogOpen] = useState(false)
+  const [selectedStandard, setSelectedStandard] = useState<AccountingStandard>('GAAP')
   const [newAccount, setNewAccount] = useState<Partial<Account>>({
     code: '',
     name: '',
@@ -139,6 +144,21 @@ export function ChartOfAccounts({
     reader.readAsText(file)
   }
 
+  const handleImportKPMGTemplate = () => {
+    const template = generateKPMGAccountSet(selectedStandard)
+    const existingCodes = new Set(accounts.map(a => a.code))
+    const newAccounts = template.filter(account => !existingCodes.has(account.code))
+    
+    if (newAccounts.length === 0) {
+      toast.error('All accounts from this template already exist')
+      return
+    }
+    
+    onImportAccounts(newAccounts)
+    setIsKPMGDialogOpen(false)
+    toast.success(`Imported ${newAccounts.length} KPMG-recommended accounts (${selectedStandard})`)
+  }
+
   const accountsByType = accounts.reduce((acc, account) => {
     if (!acc[account.type]) {
       acc[account.type] = []
@@ -157,6 +177,103 @@ export function ChartOfAccounts({
               <CardDescription>Manage your general ledger accounts</CardDescription>
             </div>
             <div className="flex gap-2">
+              <Dialog open={isKPMGDialogOpen} onOpenChange={setIsKPMGDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button variant="outline">
+                    <Lightbulb className="w-4 h-4 mr-2" />
+                    KPMG Recommended
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-3xl max-h-[90vh]">
+                  <DialogHeader>
+                    <DialogTitle>KPMG Recommended Chart of Accounts</DialogTitle>
+                    <DialogDescription>
+                      Select an accounting framework to import KPMG-recommended account structure
+                    </DialogDescription>
+                  </DialogHeader>
+                  
+                  <Tabs value={selectedStandard} onValueChange={(v) => setSelectedStandard(v as AccountingStandard)} className="w-full">
+                    <TabsList className="grid w-full grid-cols-3">
+                      <TabsTrigger value="GAAP">US GAAP</TabsTrigger>
+                      <TabsTrigger value="IFRS">IFRS</TabsTrigger>
+                      <TabsTrigger value="MFRS">MFRS</TabsTrigger>
+                    </TabsList>
+                    
+                    {(['GAAP', 'IFRS', 'MFRS'] as AccountingStandard[]).map(standard => {
+                      const rec = kpmgRecommendations[standard]
+                      return (
+                        <TabsContent key={standard} value={standard} className="space-y-4">
+                          <ScrollArea className="h-[500px] pr-4">
+                            <div className="space-y-4">
+                              <div>
+                                <h3 className="text-lg font-semibold mb-2">{rec.title}</h3>
+                                <p className="text-sm text-muted-foreground">{rec.description}</p>
+                              </div>
+                              
+                              <div className="space-y-3">
+                                <div className="space-y-2">
+                                  <div className="flex items-center gap-2">
+                                    <CheckCircle className="w-5 h-5 text-secondary" />
+                                    <h4 className="font-medium">Advantages</h4>
+                                  </div>
+                                  <ul className="space-y-1 ml-7">
+                                    {rec.advantages.map((advantage, i) => (
+                                      <li key={i} className="text-sm text-muted-foreground">• {advantage}</li>
+                                    ))}
+                                  </ul>
+                                </div>
+                                
+                                <div className="space-y-2">
+                                  <div className="flex items-center gap-2">
+                                    <Warning className="w-5 h-5 text-accent" />
+                                    <h4 className="font-medium">Considerations</h4>
+                                  </div>
+                                  <ul className="space-y-1 ml-7">
+                                    {rec.considerations.map((consideration, i) => (
+                                      <li key={i} className="text-sm text-muted-foreground">• {consideration}</li>
+                                    ))}
+                                  </ul>
+                                </div>
+                                
+                                <div className="space-y-2">
+                                  <div className="flex items-center gap-2">
+                                    <Lightbulb className="w-5 h-5 text-primary" />
+                                    <h4 className="font-medium">Best Suited For</h4>
+                                  </div>
+                                  <ul className="space-y-1 ml-7">
+                                    {rec.bestFor.map((item, i) => (
+                                      <li key={i} className="text-sm text-muted-foreground">• {item}</li>
+                                    ))}
+                                  </ul>
+                                </div>
+                              </div>
+                              
+                              <Alert>
+                                <Lightbulb className="w-4 h-4" />
+                                <AlertTitle>KPMG Professional Guidance</AlertTitle>
+                                <AlertDescription>
+                                  This template follows KPMG's recommended account structure for {standard}. 
+                                  It includes all essential account categories with proper classification and numbering conventions.
+                                </AlertDescription>
+                              </Alert>
+                            </div>
+                          </ScrollArea>
+                        </TabsContent>
+                      )
+                    })}
+                  </Tabs>
+                  
+                  <DialogFooter>
+                    <Button variant="outline" onClick={() => setIsKPMGDialogOpen(false)}>
+                      Cancel
+                    </Button>
+                    <Button onClick={handleImportKPMGTemplate}>
+                      Import {selectedStandard} Template
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+
               <Dialog open={isImportDialogOpen} onOpenChange={setIsImportDialogOpen}>
                 <DialogTrigger asChild>
                   <Button variant="outline">
@@ -240,7 +357,7 @@ export function ChartOfAccounts({
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="account-standard">Accounting Standard</Label>
+                      <Label htmlFor="account-standard">Accounting Standard *</Label>
                       <Select
                         value={newAccount.standard}
                         onValueChange={(value) => setNewAccount({ ...newAccount, standard: value as AccountingStandard })}
@@ -249,8 +366,9 @@ export function ChartOfAccounts({
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="GAAP">GAAP</SelectItem>
+                          <SelectItem value="GAAP">US GAAP</SelectItem>
                           <SelectItem value="IFRS">IFRS</SelectItem>
+                          <SelectItem value="MFRS">MFRS</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
