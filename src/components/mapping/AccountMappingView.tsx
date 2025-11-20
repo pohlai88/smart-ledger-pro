@@ -6,13 +6,15 @@ import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Separator } from '@/components/ui/separator'
-import { UploadSimple, ArrowsLeftRight, CheckCircle, Warning, Sparkle } from '@phosphor-icons/react'
+import { UploadSimple, ArrowsLeftRight, CheckCircle, Warning, Sparkle, Info, XCircle } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import type { Account, AccountMapping, AIAuditLog } from '@/lib/types'
 import { parseCSV, calculateConfidenceColor } from '@/lib/accounting'
 import { suggestAccountMappings } from '@/lib/ai-service'
+import { validateMappings, validateSingleMapping, getMappingStatistics } from '@/lib/mapping-validation'
+import type { MappingValidationError, MappingValidationWarning } from '@/lib/mapping-validation'
 
 interface AccountMappingViewProps {
   accounts: Account[]
@@ -23,7 +25,10 @@ interface AccountMappingViewProps {
 
 export function AccountMappingView({ accounts, mappings, onUpdateMappings, onAuditLog }: AccountMappingViewProps) {
   const [isProcessing, setIsProcessing] = useState(false)
+  const [processingProgress, setProcessingProgress] = useState(0)
   const [oldAccounts, setOldAccounts] = useState<Array<{ code: string; name: string; type?: string }>>([])
+  const [validationErrors, setValidationErrors] = useState<MappingValidationError[]>([])
+  const [validationWarnings, setValidationWarnings] = useState<MappingValidationWarning[]>([])
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const handleImportOldAccounts = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -74,14 +79,41 @@ export function AccountMappingView({ accounts, mappings, onUpdateMappings, onAud
 
         if (accounts.length > 0) {
           setIsProcessing(true)
+          setProcessingProgress(10)
+          
           try {
-            const suggested = await suggestAccountMappings(imported, accounts)
+            toast.info('Analyzing accounts with AI...')
+            setProcessingProgress(30)
+            
+            const suggested = await suggestAccountMappings(imported, accounts, true)
+            setProcessingProgress(70)
+            
+            const validation = validateMappings(suggested, imported, accounts)
+            setValidationErrors(validation.errors)
+            setValidationWarnings(validation.warnings)
+            setProcessingProgress(90)
+            
             onUpdateMappings(suggested)
-            toast.success('AI mapping suggestions generated')
+            
+            const stats = getMappingStatistics(suggested)
+            
+            if (validation.errors.length > 0) {
+              toast.warning(`Mapping complete with ${validation.errors.length} error(s). Please review.`)
+            } else if (validation.warnings.length > 0) {
+              toast.success(`AI mapping completed! ${validation.warnings.length} warning(s) to review.`)
+            } else {
+              toast.success(`AI mapping completed! Average confidence: ${stats.averageConfidence}%`)
+            }
+            
+            setProcessingProgress(100)
           } catch (error) {
             toast.error('Failed to generate mapping suggestions')
+            console.error('Mapping error:', error)
           } finally {
-            setIsProcessing(false)
+            setTimeout(() => {
+              setIsProcessing(false)
+              setProcessingProgress(0)
+            }, 500)
           }
         }
       } catch (error) {
@@ -96,19 +128,38 @@ export function AccountMappingView({ accounts, mappings, onUpdateMappings, onAud
     const account = accounts.find(a => a.id === newAccountId)
     if (!account) return
 
-    onUpdateMappings(
-      mappings.map(m =>
-        m.id === id
-          ? {
-              ...m,
-              newAccountId: account.id,
-              newAccountCode: account.code,
-              newAccountName: account.name,
-              status: 'approved' as const
-            }
-          : m
-      )
+    const updatedMappings = mappings.map(m =>
+      m.id === id
+        ? {
+            ...m,
+            newAccountId: account.id,
+            newAccountCode: account.code,
+            newAccountName: account.name,
+            status: 'approved' as const
+          }
+        : m
     )
+    
+    const updatedMapping = updatedMappings.find(m => m.id === id)
+    if (updatedMapping) {
+      const validation = validateSingleMapping(updatedMapping, updatedMappings, oldAccounts, accounts)
+      
+      if (validation.errors.length > 0) {
+        setValidationErrors(prev => [
+          ...prev.filter(e => e.mappingId !== id),
+          ...validation.errors
+        ])
+      } else {
+        setValidationErrors(prev => prev.filter(e => e.mappingId !== id))
+      }
+      
+      setValidationWarnings(prev => [
+        ...prev.filter(w => w.mappingId !== id),
+        ...validation.warnings
+      ])
+    }
+    
+    onUpdateMappings(updatedMappings)
   }
 
   const handleApproveMapping = (id: string) => {
@@ -148,6 +199,13 @@ export function AccountMappingView({ accounts, mappings, onUpdateMappings, onAud
   const suggestedCount = mappings.filter(m => m.status === 'suggested').length
   const rejectedCount = mappings.filter(m => m.status === 'rejected').length
   const totalCount = mappings.length
+  const stats = getMappingStatistics(mappings)
+  
+  const getMappingErrors = (mappingId: string) => 
+    validationErrors.filter(e => e.mappingId === mappingId)
+  
+  const getMappingWarnings = (mappingId: string) =>
+    validationWarnings.filter(w => w.mappingId === mappingId)
 
   return (
     <div className="space-y-6">
@@ -220,103 +278,185 @@ export function AccountMappingView({ accounts, mappings, onUpdateMappings, onAud
                           <span>⏳ {suggestedCount} Pending</span>
                           <span>✗ {rejectedCount} Rejected</span>
                         </div>
+                        {stats.averageConfidence > 0 && (
+                          <div className="pt-2 border-t border-border">
+                            <div className="flex items-center justify-between text-xs">
+                              <span>Average Confidence:</span>
+                              <span className={`font-semibold ${calculateConfidenceColor(stats.averageConfidence)}`}>
+                                {stats.averageConfidence}%
+                              </span>
+                            </div>
+                            <div className="flex gap-3 mt-2 text-xs text-muted-foreground">
+                              <span>🟢 High: {stats.highConfidence}</span>
+                              <span>🟡 Medium: {stats.mediumConfidence}</span>
+                              <span>🔴 Low: {stats.lowConfidence}</span>
+                            </div>
+                          </div>
+                        )}
                       </div>
                     </Card>
+                    
+                    {validationErrors.length > 0 && (
+                      <Alert variant="destructive">
+                        <XCircle className="w-4 h-4" />
+                        <AlertTitle>Validation Errors ({validationErrors.length})</AlertTitle>
+                        <AlertDescription className="text-sm mt-2">
+                          Some mappings have critical errors that must be fixed. Review mappings marked with error icons below.
+                        </AlertDescription>
+                      </Alert>
+                    )}
+                    
+                    {validationWarnings.length > 0 && validationErrors.length === 0 && (
+                      <Alert>
+                        <Warning className="w-4 h-4" />
+                        <AlertTitle>Warnings ({validationWarnings.length})</AlertTitle>
+                        <AlertDescription className="text-sm mt-2">
+                          Some mappings have warnings. Review them to ensure accuracy.
+                        </AlertDescription>
+                      </Alert>
+                    )}
                   </div>
 
                   <div className="space-y-3">
-                    {mappings.map(mapping => (
-                      <Card key={mapping.id} className="p-4">
-                        <div className="space-y-4">
-                          <div className="flex items-start justify-between gap-4">
-                            <div className="flex-1 space-y-2">
-                              <div className="flex items-center gap-2">
-                                <Badge variant="outline" className="font-mono">
-                                  {mapping.oldAccountCode}
-                                </Badge>
-                                <span className="text-sm font-medium">{mapping.oldAccountName}</span>
-                              </div>
-                              
-                              <div className="flex items-center gap-2 text-muted-foreground">
-                                <ArrowsLeftRight className="w-4 h-4" />
-                                <span className="text-sm">Maps to</span>
-                              </div>
+                    {mappings.map(mapping => {
+                      const errors = getMappingErrors(mapping.id)
+                      const warnings = getMappingWarnings(mapping.id)
+                      const hasIssues = errors.length > 0 || warnings.length > 0
+                      
+                      return (
+                        <Card key={mapping.id} className={`p-4 ${errors.length > 0 ? 'border-destructive' : ''}`}>
+                          <div className="space-y-4">
+                            <div className="flex items-start justify-between gap-4">
+                              <div className="flex-1 space-y-2">
+                                <div className="flex items-center gap-2">
+                                  <Badge variant="outline" className="font-mono">
+                                    {mapping.oldAccountCode}
+                                  </Badge>
+                                  <span className="text-sm font-medium">{mapping.oldAccountName}</span>
+                                </div>
+                                
+                                <div className="flex items-center gap-2 text-muted-foreground">
+                                  <ArrowsLeftRight className="w-4 h-4" />
+                                  <span className="text-sm">Maps to</span>
+                                </div>
 
-                              <Select
-                                value={mapping.newAccountId}
-                                onValueChange={(value) => handleUpdateMapping(mapping.id, value)}
-                              >
-                                <SelectTrigger className="w-full">
-                                  <SelectValue>
-                                    <div className="flex items-center gap-2">
-                                      <span className="font-mono text-sm">{mapping.newAccountCode}</span>
-                                      <span className="text-sm">{mapping.newAccountName}</span>
-                                    </div>
-                                  </SelectValue>
-                                </SelectTrigger>
-                                <SelectContent>
-                                  {accounts.map(account => (
-                                    <SelectItem key={account.id} value={account.id}>
+                                <Select
+                                  value={mapping.newAccountId}
+                                  onValueChange={(value) => handleUpdateMapping(mapping.id, value)}
+                                >
+                                  <SelectTrigger className="w-full">
+                                    <SelectValue>
                                       <div className="flex items-center gap-2">
-                                        <span className="font-mono text-sm">{account.code}</span>
-                                        <span>{account.name}</span>
-                                        <Badge variant="outline" className="text-xs">{account.type}</Badge>
+                                        <span className="font-mono text-sm">{mapping.newAccountCode}</span>
+                                        <span className="text-sm">{mapping.newAccountName}</span>
                                       </div>
-                                    </SelectItem>
-                                  ))}
-                                </SelectContent>
-                              </Select>
+                                    </SelectValue>
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    {accounts.map(account => (
+                                      <SelectItem key={account.id} value={account.id}>
+                                        <div className="flex items-center gap-2">
+                                          <span className="font-mono text-sm">{account.code}</span>
+                                          <span>{account.name}</span>
+                                          <Badge variant="outline" className="text-xs">{account.type}</Badge>
+                                        </div>
+                                      </SelectItem>
+                                    ))}
+                                  </SelectContent>
+                                </Select>
 
-                              <div className="flex items-center gap-2">
-                                {mapping.confidence > 0 && (
-                                  <div className="flex items-center gap-2">
-                                    <Sparkle className="w-4 h-4 text-accent" />
-                                    <span className={`text-sm font-medium ${calculateConfidenceColor(mapping.confidence)}`}>
-                                      {mapping.confidence}% match
-                                    </span>
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  {mapping.confidence > 0 && (
+                                    <div className="flex items-center gap-2">
+                                      <Sparkle className="w-4 h-4 text-accent" />
+                                      <span className={`text-sm font-medium ${calculateConfidenceColor(mapping.confidence)}`}>
+                                        {mapping.confidence}% match
+                                      </span>
+                                    </div>
+                                  )}
+                                  <Badge
+                                    variant={
+                                      mapping.status === 'approved'
+                                        ? 'default'
+                                        : mapping.status === 'rejected'
+                                        ? 'destructive'
+                                        : 'secondary'
+                                    }
+                                  >
+                                    {mapping.status === 'approved' && <CheckCircle className="w-3 h-3 mr-1" />}
+                                    {mapping.status === 'rejected' && <Warning className="w-3 h-3 mr-1" />}
+                                    {mapping.status.charAt(0).toUpperCase() + mapping.status.slice(1)}
+                                  </Badge>
+                                  {errors.length > 0 && (
+                                    <Badge variant="destructive">
+                                      <XCircle className="w-3 h-3 mr-1" />
+                                      {errors.length} Error{errors.length > 1 ? 's' : ''}
+                                    </Badge>
+                                  )}
+                                  {warnings.length > 0 && (
+                                    <Badge variant="outline">
+                                      <Warning className="w-3 h-3 mr-1" />
+                                      {warnings.length} Warning{warnings.length > 1 ? 's' : ''}
+                                    </Badge>
+                                  )}
+                                </div>
+                                
+                                {mapping.notes && (
+                                  <div className="text-xs text-muted-foreground bg-muted p-2 rounded">
+                                    <Info className="w-3 h-3 inline mr-1" />
+                                    {mapping.notes}
                                   </div>
                                 )}
-                                <Badge
-                                  variant={
-                                    mapping.status === 'approved'
-                                      ? 'default'
-                                      : mapping.status === 'rejected'
-                                      ? 'destructive'
-                                      : 'secondary'
-                                  }
-                                >
-                                  {mapping.status === 'approved' && <CheckCircle className="w-3 h-3 mr-1" />}
-                                  {mapping.status === 'rejected' && <Warning className="w-3 h-3 mr-1" />}
-                                  {mapping.status.charAt(0).toUpperCase() + mapping.status.slice(1)}
-                                </Badge>
+                                
+                                {hasIssues && (
+                                  <div className="space-y-1">
+                                    {errors.map((error, idx) => (
+                                      <Alert key={idx} variant="destructive" className="py-2">
+                                        <XCircle className="w-3 h-3" />
+                                        <AlertDescription className="text-xs">
+                                          {error.message}
+                                        </AlertDescription>
+                                      </Alert>
+                                    ))}
+                                    {warnings.map((warning, idx) => (
+                                      <Alert key={idx} className="py-2">
+                                        <Warning className="w-3 h-3" />
+                                        <AlertDescription className="text-xs">
+                                          {warning.message}
+                                        </AlertDescription>
+                                      </Alert>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+
+                              <div className="flex gap-2">
+                                {mapping.status !== 'approved' && (
+                                  <Button
+                                    size="sm"
+                                    variant="default"
+                                    onClick={() => handleApproveMapping(mapping.id)}
+                                    disabled={errors.length > 0}
+                                  >
+                                    <CheckCircle className="w-4 h-4 mr-1" />
+                                    Approve
+                                  </Button>
+                                )}
+                                {mapping.status !== 'rejected' && (
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() => handleRejectMapping(mapping.id)}
+                                  >
+                                    Reject
+                                  </Button>
+                                )}
                               </div>
                             </div>
-
-                            <div className="flex gap-2">
-                              {mapping.status !== 'approved' && (
-                                <Button
-                                  size="sm"
-                                  variant="default"
-                                  onClick={() => handleApproveMapping(mapping.id)}
-                                >
-                                  <CheckCircle className="w-4 h-4 mr-1" />
-                                  Approve
-                                </Button>
-                              )}
-                              {mapping.status !== 'rejected' && (
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => handleRejectMapping(mapping.id)}
-                                >
-                                  Reject
-                                </Button>
-                              )}
-                            </div>
                           </div>
-                        </div>
-                      </Card>
-                    ))}
+                        </Card>
+                      )
+                    })}
                   </div>
                 </>
               )}
@@ -327,9 +467,18 @@ export function AccountMappingView({ accounts, mappings, onUpdateMappings, onAud
 
       {isProcessing && (
         <Card className="p-6">
-          <div className="flex items-center justify-center gap-3">
-            <Sparkle className="w-5 h-5 animate-pulse text-accent" />
-            <span>Analyzing accounts and generating mapping suggestions...</span>
+          <div className="space-y-4">
+            <div className="flex items-center justify-center gap-3">
+              <Sparkle className="w-5 h-5 animate-pulse text-accent" />
+              <span>Analyzing accounts with AI and generating intelligent mappings...</span>
+            </div>
+            <Progress value={processingProgress} className="w-full" />
+            <p className="text-sm text-center text-muted-foreground">
+              {processingProgress < 30 && 'Preparing account data...'}
+              {processingProgress >= 30 && processingProgress < 70 && 'AI analyzing semantic relationships...'}
+              {processingProgress >= 70 && processingProgress < 90 && 'Validating mappings...'}
+              {processingProgress >= 90 && 'Finalizing results...'}
+            </p>
           </div>
         </Card>
       )}

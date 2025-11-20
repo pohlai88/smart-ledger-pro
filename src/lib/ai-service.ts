@@ -206,8 +206,25 @@ MANDATORY REQUIREMENTS:
 
 export async function suggestAccountMappings(
   oldAccounts: Array<{ code: string; name: string; type?: string }>,
-  newAccounts: Account[]
+  newAccounts: Account[],
+  useAI: boolean = true
 ): Promise<AccountMapping[]> {
+  if (useAI && oldAccounts.length > 0 && newAccounts.length > 0) {
+    try {
+      return await suggestAccountMappingsAI(oldAccounts, newAccounts)
+    } catch (error) {
+      console.warn('AI mapping failed, falling back to string similarity:', error)
+      return suggestAccountMappingsFallback(oldAccounts, newAccounts)
+    }
+  }
+  
+  return suggestAccountMappingsFallback(oldAccounts, newAccounts)
+}
+
+function suggestAccountMappingsFallback(
+  oldAccounts: Array<{ code: string; name: string; type?: string }>,
+  newAccounts: Account[]
+): AccountMapping[] {
   const mappings: AccountMapping[] = []
   
   for (const oldAccount of oldAccounts) {
@@ -234,31 +251,129 @@ export async function suggestAccountMappings(
     
     if (bestMatch && bestScore >= 40) {
       mappings.push({
-        id: `map-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+        id: generateId(),
         oldAccountCode: oldAccount.code,
         oldAccountName: oldAccount.name,
         newAccountId: bestMatch.id,
         newAccountCode: bestMatch.code,
         newAccountName: bestMatch.name,
         confidence: Math.round(bestScore),
-        status: bestScore >= 80 ? 'approved' : 'suggested'
-      })
-    } else {
-      const firstNewAccount = newAccounts[0]
-      mappings.push({
-        id: `map-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-        oldAccountCode: oldAccount.code,
-        oldAccountName: oldAccount.name,
-        newAccountId: firstNewAccount.id,
-        newAccountCode: firstNewAccount.code,
-        newAccountName: firstNewAccount.name,
-        confidence: 0,
-        status: 'suggested'
+        status: bestScore >= 80 ? 'approved' : 'suggested',
+        notes: `String similarity match (${Math.round(bestScore)}%)`
       })
     }
   }
   
   return mappings
+}
+
+async function suggestAccountMappingsAI(
+  oldAccounts: Array<{ code: string; name: string; type?: string }>,
+  newAccounts: Account[]
+): Promise<AccountMapping[]> {
+  const BATCH_SIZE = 15
+  const batches: Array<typeof oldAccounts> = []
+  
+  for (let i = 0; i < oldAccounts.length; i += BATCH_SIZE) {
+    batches.push(oldAccounts.slice(i, i + BATCH_SIZE))
+  }
+  
+  const allMappings: AccountMapping[] = []
+  
+  for (const batch of batches) {
+    const accountsContext = newAccounts.map(acc => 
+      `ID: ${acc.id} | Code: ${acc.code} | Name: ${acc.name} | Type: ${acc.type} | Category: ${acc.category || 'N/A'}`
+    ).join('\n')
+    
+    const oldAccountsContext = batch.map(acc =>
+      `Code: ${acc.code} | Name: ${acc.name} | Type: ${acc.type || 'Unknown'}`
+    ).join('\n')
+    
+    const promptText = `You are a Chartered Accountant expert in account mapping and chart of accounts migration.
+
+OLD ACCOUNTS TO MAP:
+${oldAccountsContext}
+
+AVAILABLE NEW ACCOUNTS:
+${accountsContext}
+
+TASK: Map each old account to the most appropriate new account based on accounting substance and semantic equivalence.
+
+MAPPING PRINCIPLES:
+1. **Semantic Equivalence**: Match based on accounting substance, not just exact wording
+2. **Account Type Consistency**: Assets→Assets, Liabilities→Liabilities, etc. (NEVER map across types)
+3. **Terminology Recognition**: 
+   - "Debtors" / "Sundry Debtors" = "Trade Receivables" = "Accounts Receivable"
+   - "Creditors" / "Sundry Creditors" = "Trade Payables" = "Accounts Payable"
+   - "Fixed Assets" = "Property, Plant & Equipment" = "PPE"
+   - "Stock" = "Inventory"
+   - "P&L Account" / "Retained Profits" = "Retained Earnings"
+   - "Provision for Bad Debts" = "Loss Allowance" = "Allowance for Doubtful Accounts"
+   - "Bank Overdraft" = "Short-term Borrowings"
+   - "Capital Account" = "Share Capital" = "Contributed Capital"
+   - "Drawings" = "Dividends Paid" / "Owner's Drawings"
+   - "Prepayments" = "Prepaid Expenses"
+4. **Regional Variations**: Recognize UK/Malaysian/US/Australian terminology differences
+5. **Historical vs Modern**: Map legacy terms to current standard terms
+6. **Confidence Scoring**:
+   - 95-100%: Perfect semantic match (different words, same meaning)
+   - 85-94%: Strong match with minor differences
+   - 70-84%: Good match, reasonable alternative
+   - 50-69%: Acceptable match but requires review
+   - Below 50%: Uncertain - DO NOT MAP (exclude from results)
+
+CRITICAL RULES:
+- NEVER map accounts of different types (e.g., Asset to Liability)
+- If no good match exists (confidence < 50%), DO NOT include that mapping in results
+- Use the exact account ID from the available list
+- Provide clear reasoning for each mapping
+
+Return a JSON object with this EXACT structure:
+{
+  "mappings": [
+    {
+      "oldAccountCode": "1010",
+      "matchedNewAccountId": "acc-xxx",
+      "confidence": 95,
+      "reasoning": "Both represent trade receivables. Direct semantic equivalence despite terminology difference."
+    }
+  ]
+}
+
+Return ONLY valid JSON, no other text.`
+    
+    try {
+      const response = await window.spark.llm(promptText, 'gpt-4o', true)
+      const parsed = JSON.parse(response)
+      
+      if (parsed.mappings && Array.isArray(parsed.mappings)) {
+        for (const mapping of parsed.mappings) {
+          const oldAcc = batch.find(a => a.code === mapping.oldAccountCode)
+          const newAcc = newAccounts.find(a => a.id === mapping.matchedNewAccountId)
+          
+          if (oldAcc && newAcc) {
+            allMappings.push({
+              id: generateId(),
+              oldAccountCode: oldAcc.code,
+              oldAccountName: oldAcc.name,
+              newAccountId: newAcc.id,
+              newAccountCode: newAcc.code,
+              newAccountName: newAcc.name,
+              confidence: mapping.confidence || 50,
+              status: (mapping.confidence || 50) >= 85 ? 'approved' : 'suggested',
+              notes: mapping.reasoning
+            })
+          }
+        }
+      }
+    } catch (error) {
+      console.error('Error processing batch:', error)
+      const fallbackBatch = suggestAccountMappingsFallback(batch, newAccounts)
+      allMappings.push(...fallbackBatch)
+    }
+  }
+  
+  return allMappings
 }
 
 export async function explainJournalEntry(
