@@ -1,0 +1,154 @@
+# Planning Guide
+
+A comprehensive accounting application that combines intelligent transaction processing with powerful account migration tools, designed to serve both accounting students learning principles and professionals managing chart of accounts restructuring.
+
+**Experience Qualities**:
+1. **Intelligent** - The system proactively suggests entries and mappings with clear reasoning, teaching users while they work
+2. **Trustworthy** - Every action is validated, auditable, and reversible, with transparent explanations of accounting principles
+3. **Efficient** - Bulk operations, smart matching, and natural language processing minimize manual work while maintaining accuracy
+
+**Complexity Level**: Complex Application (advanced functionality, accounts)
+- This app requires sophisticated state management for multi-step workflows, validation engines, LLM integration for natural language processing, mapping algorithms with confidence scoring, audit trails, and role-based permissions.
+
+## Essential Features
+
+### Chart of Accounts Management
+- **Functionality**: Create, import (CSV/Excel), and organize hierarchical chart of accounts with support for multiple accounting standards (IFRS/GAAP)
+- **Purpose**: Establishes the foundation for all accounting operations and ensures compliance with chosen standard
+- **Trigger**: User clicks "Setup Chart of Accounts" or imports file
+- **Progression**: Select standard → Import/manual entry → Validate structure → Assign account types → Save configuration → View organized chart
+- **Success criteria**: All accounts have valid codes, types, and parent relationships; standards compliance rules applied
+
+### Natural Language Transaction Entry
+- **Functionality**: Parse plain English descriptions and generate double-entry journal entries using LLM
+- **Purpose**: Makes accounting accessible and reduces errors by automating journal entry creation
+- **Trigger**: User types transaction description in natural language
+- **Progression**: Type description → AI analyzes → Suggests debit/credit entries → Shows explanation → User reviews/adjusts → Confirms entry → Validates balance → Saves to ledger
+- **Success criteria**: Transactions parse accurately 90%+ of time, debits always equal credits, entries follow accounting principles
+
+### Legacy Account Mapping Engine
+- **Functionality**: Map old chart of accounts to new structure with AI-assisted matching, bulk operations, and simulation
+- **Purpose**: Streamlines accounting system migrations and restructuring while maintaining historical accuracy
+- **Trigger**: User initiates "Account Migration" workflow
+- **Progression**: Upload old chart → AI suggests mappings with confidence scores → Review suggestions → Adjust mappings → Run simulation → Preview impact → Commit changes → Generate audit report
+- **Success criteria**: All accounts mapped or explicitly marked unmapped, no duplicate mappings, full audit trail, simulation shows accurate preview
+
+### Double-Entry Validation Engine
+- **Functionality**: Real-time validation ensuring debits equal credits and entries follow accounting principles
+- **Purpose**: Maintains ledger integrity and prevents posting errors
+- **Trigger**: Automatic on every transaction entry or edit
+- **Progression**: User completes entry → Validation runs → Checks balance/rules → Highlights errors → User corrects → Re-validates → Allows save when valid
+- **Success criteria**: No unbalanced entries can be saved, clear error messages guide corrections
+
+### Educational Overlay
+- **Functionality**: Context-sensitive explanations of accounting principles and entry logic
+- **Purpose**: Teaches students and helps non-accountants understand the "why" behind entries
+- **Trigger**: Hover over entries, click info icons, or enable learning mode
+- **Progression**: User encounters entry → Views explanation → Learns principle → Applies knowledge → Builds confidence
+- **Success criteria**: Every suggested entry includes plain-English explanation, principles clearly stated
+
+### Export & Reporting
+- **Functionality**: Generate formatted reports and exports (CSV, PDF) of journals, ledgers, and mapping results
+- **Purpose**: Enables sharing, archival, and integration with other systems
+- **Trigger**: User clicks export button from any view
+- **Progression**: Select export type → Choose format → Configure options → Generate file → Download
+- **Success criteria**: Exports contain complete data, properly formatted, readable by standard tools
+
+## Edge Case Handling
+- **Unbalanced Transactions**: Block save, highlight discrepancy, suggest corrections with visual balance indicator
+- **Duplicate Account Codes**: Prevent creation, show warning, suggest alternative codes
+- **Ambiguous NL Input**: Present multiple interpretations, ask for clarification, learn from user choices
+- **Orphaned Mappings**: Detect and flag accounts that map to deleted/invalid targets
+- **Large File Imports**: Show progress indicator, process in chunks, validate incrementally
+- **Circular Account Hierarchies**: Detect during setup, prevent creation, show dependency graph
+- **Historical Transaction Updates**: Require explicit confirmation, show before/after comparison, create restore point
+
+## Design Direction
+
+The design should evoke confidence and clarity—professional but approachable, systematic yet intelligent. It should feel like working with a knowledgeable accounting mentor who explains the reasoning behind every action. The interface should balance detailed information with clean organization, using visual hierarchy to guide users through complex multi-step processes while making educational content feel integrated rather than intrusive.
+
+## Color Selection
+
+Triadic color scheme that communicates trust, intelligence, and accuracy through professional blues and greens with warm accent for highlights.
+
+- **Primary Color**: Deep Professional Blue (oklch(0.45 0.15 250)) - Communicates trustworthiness, financial expertise, and stability
+- **Secondary Colors**: 
+  - Sage Green (oklch(0.65 0.08 150)) - Represents balance, growth, and the balancing nature of accounting
+  - Slate Gray (oklch(0.55 0.02 250)) - Provides neutral grounding for data-heavy interfaces
+- **Accent Color**: Amber Orange (oklch(0.70 0.15 60)) - Draws attention to suggestions, warnings, and educational content
+- **Foreground/Background Pairings**:
+  - Background (White oklch(0.99 0 0)): Dark Blue-Gray text (oklch(0.25 0.02 250)) - Ratio 12.5:1 ✓
+  - Card (Light Blue-Gray oklch(0.97 0.01 250)): Dark Blue-Gray text (oklch(0.25 0.02 250)) - Ratio 11.8:1 ✓
+  - Primary (Deep Blue oklch(0.45 0.15 250)): White text (oklch(0.99 0 0)) - Ratio 8.2:1 ✓
+  - Secondary (Sage Green oklch(0.65 0.08 150)): Dark text (oklch(0.25 0.02 250)) - Ratio 4.8:1 ✓
+  - Accent (Amber oklch(0.70 0.15 60)): Dark text (oklch(0.25 0.02 250)) - Ratio 5.2:1 ✓
+  - Muted (Light Gray oklch(0.95 0 0)): Medium Gray text (oklch(0.50 0.01 250)) - Ratio 6.1:1 ✓
+
+## Font Selection
+
+Typography should convey precision and professionalism while remaining highly readable for extended data entry and review sessions—using a modern sans-serif for UI and a monospace for financial data.
+
+- **Typographic Hierarchy**:
+  - H1 (Page Title): Inter SemiBold 32px / 1.2 line-height / -0.02em letter-spacing
+  - H2 (Section Header): Inter SemiBold 24px / 1.3 line-height / -0.01em letter-spacing
+  - H3 (Card Title): Inter Medium 18px / 1.4 line-height / normal letter-spacing
+  - Body (Main Content): Inter Regular 15px / 1.6 line-height / normal letter-spacing
+  - Small (Labels/Meta): Inter Regular 13px / 1.5 line-height / normal letter-spacing
+  - Financial Data: JetBrains Mono Regular 14px / 1.5 line-height / tabular-nums
+  - Code/Account Numbers: JetBrains Mono Medium 13px / 1.4 line-height / tabular-nums
+
+## Animations
+
+Animations should reinforce the systematic, step-by-step nature of accounting workflows—smooth transitions between states that mirror the logical progression of financial operations, with subtle emphasis on validation states (success/error) that feel precise rather than playful.
+
+- **Purposeful Meaning**: Transitions between workflow steps slide horizontally to reinforce forward progress; balance calculations animate to emphasize the fundamental equation; confidence scores count up to highlight AI analysis
+- **Hierarchy of Movement**: Primary attention on validation feedback (balance checks, mapping suggestions); secondary movement for panel transitions and data loading; minimal ambient motion to maintain professional atmosphere
+
+## Component Selection
+
+- **Components**: 
+  - **Tabs**: Navigate between Transactions, Chart of Accounts, Mapping, Reports sections
+  - **Card**: Contain each journal entry, account details, mapping row with subtle shadows
+  - **Input/Textarea**: Transaction description entry, account names, amounts with validation states
+  - **Table**: Display journal entries, account listings, mapping results with sortable columns
+  - **Dialog**: Confirmation prompts for commits, detailed explanations, import wizards
+  - **Select**: Choose accounting standards, account types, export formats
+  - **Badge**: Show account types (Asset/Liability/etc.), confidence scores, validation status
+  - **Button**: Primary for "Create Entry", "Commit Mapping"; secondary for "Cancel", "Export"
+  - **Alert**: Display validation errors, balance warnings, educational tips with appropriate severity
+  - **Progress**: Show file upload, bulk processing, simulation calculation status
+  - **Separator**: Divide debit/credit sections, separate workflow steps
+  - **Tooltip**: Provide quick accounting principle explanations on hover
+  - **ScrollArea**: Handle long account lists, transaction history
+  - **Accordion**: Organize hierarchical chart of accounts, expandable account details
+
+- **Customizations**: 
+  - Custom split-pane component showing debit/credit sides with balance indicator
+  - Confidence score meter with color gradient (red→yellow→green)
+  - Before/after comparison view for mapping simulation
+  - Interactive balance scale visual that tips when unbalanced
+
+- **States**: 
+  - Buttons: Default solid, hover with subtle lift, active pressed, disabled grayed, loading with spinner
+  - Inputs: Default bordered, focus with ring and subtle glow, error with red accent, success with green check, disabled with muted background
+  - Entries: Draft (gray), Valid (green border), Invalid (red border), Posted (locked with checkmark)
+
+- **Icon Selection**: 
+  - @phosphor-icons/react: Plus (add entry), UploadSimple (import), MagnifyingGlass (search), ArrowsLeftRight (mapping), Scales (balance), GraduationCap (education), FileArrowDown (export), CheckCircle (valid), Warning (error), Info (explanation), CaretRight (expand), Table (chart of accounts), Calculator (entry), ClockCounterClockwise (history)
+
+- **Spacing**: 
+  - Section padding: p-6 (24px)
+  - Card padding: p-4 (16px)
+  - Gap between elements: gap-4 (16px)
+  - Gap within forms: gap-3 (12px)
+  - Tight groupings: gap-2 (8px)
+  - Button padding: px-4 py-2
+
+- **Mobile**: 
+  - Tabs convert to drawer navigation
+  - Split debit/credit view stacks vertically
+  - Tables show condensed card view with expandable rows
+  - Multi-step wizards use full-screen modals
+  - Charts of accounts show flat list with breadcrumbs for hierarchy
+  - Two-column layouts stack to single column
+  - Import/export accessed through bottom sheet

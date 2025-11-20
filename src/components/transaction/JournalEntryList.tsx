@@ -1,0 +1,120 @@
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Separator } from '@/components/ui/separator'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog'
+import { Trash, CheckCircle } from '@phosphor-icons/react'
+import type { Account, JournalEntry } from '@/lib/types'
+import { formatCurrency, formatDate } from '@/lib/accounting'
+
+interface JournalEntryListProps {
+  entries: JournalEntry[]
+  accounts: Account[]
+  onDeleteEntry: (id: string) => void
+}
+
+export function JournalEntryList({ entries, accounts, onDeleteEntry }: JournalEntryListProps) {
+  if (entries.length === 0) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>Journal Entries</CardTitle>
+          <CardDescription>Your posted transactions will appear here</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <p className="text-sm text-muted-foreground text-center py-8">
+            No journal entries yet. Create your first transaction above.
+          </p>
+        </CardContent>
+      </Card>
+    )
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Journal Entries</CardTitle>
+        <CardDescription>View and manage all posted transactions</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {entries.map(entry => (
+          <Card key={entry.id} className="p-4">
+            <div className="space-y-4">
+              <div className="flex items-start justify-between">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <h4 className="font-medium">{entry.description}</h4>
+                    <Badge variant="default" className="bg-secondary">
+                      <CheckCircle className="w-3 h-3 mr-1" />
+                      Posted
+                    </Badge>
+                  </div>
+                  <div className="flex gap-4 text-sm text-muted-foreground">
+                    <span>{formatDate(entry.date)}</span>
+                    {entry.reference && <span>Ref: {entry.reference}</span>}
+                  </div>
+                </div>
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button variant="ghost" size="sm">
+                      <Trash className="w-4 h-4" />
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Delete Entry?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        This will permanently delete this journal entry. This action cannot be undone.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogAction onClick={() => onDeleteEntry(entry.id)}>
+                        Delete
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              </div>
+
+              <Separator />
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <h5 className="text-sm font-medium text-muted-foreground">Debits</h5>
+                  {entry.lines.filter(line => line.debit > 0).map(line => (
+                    <div key={line.id} className="flex justify-between text-sm">
+                      <span className="font-mono text-muted-foreground">{line.accountCode}</span>
+                      <span>{line.accountName}</span>
+                      <span className="font-mono font-medium">{formatCurrency(line.debit)}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="space-y-2">
+                  <h5 className="text-sm font-medium text-muted-foreground">Credits</h5>
+                  {entry.lines.filter(line => line.credit > 0).map(line => (
+                    <div key={line.id} className="flex justify-between text-sm">
+                      <span className="font-mono text-muted-foreground">{line.accountCode}</span>
+                      <span>{line.accountName}</span>
+                      <span className="font-mono font-medium">{formatCurrency(line.credit)}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </Card>
+        ))}
+      </CardContent>
+    </Card>
+  )
+}
