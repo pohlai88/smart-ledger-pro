@@ -46,13 +46,14 @@ SPECIAL CASES:
 - For "accrued X": This is typically EXPENSE (debit) and LIABILITY (credit)
 - For government fees being collected ON BEHALF of government: Consider if this is revenue or a pass-through liability
 
-Return a JSON object with this structure:
+Return a JSON object with this EXACT structure (all fields are mandatory):
 {
   "reasoning": "Clear explanation of what happened economically and why these accounts make sense for this specific transaction",
   "confidence": 85,
   "lines": [
     {
       "accountCode": "1010",
+      "accountName": "Cash",
       "debit": 1000,
       "credit": 0,
       "explanation": "Brief explanation of why this account and side",
@@ -62,6 +63,7 @@ Return a JSON object with this structure:
     },
     {
       "accountCode": "4010",
+      "accountName": "Service Revenue",
       "debit": 0,
       "credit": 1000,
       "explanation": "Brief explanation of why this account and side",
@@ -75,15 +77,21 @@ Return a JSON object with this structure:
 MANDATORY RULES:
 - Ensure debits EXACTLY equal credits (this is non-negotiable)
 - Use ONLY account codes from the list above
+- Include BOTH accountCode AND accountName for each line (copy the exact name from the account list)
 - Be practical and flexible - find the best available accounts
-- MFRS references should be your best judgment based on the transaction type`
+- MFRS references should be your best judgment based on the transaction type
+- ALL fields shown in the example structure must be present in your response`
 
   const model = 'gpt-4o'
   
   try {
     const rawResponse = await window.spark.llm(promptText, model, true)
     
+    console.log('AI Raw Response:', rawResponse)
+    
     const parsed = parseAIResponse(rawResponse, AITransactionResponseSchema)
+    
+    console.log('AI Parsed Response:', parsed)
     
     const lines = parsed.lines.map((line) => {
       const account = accounts.find(acc => acc.code === line.accountCode)

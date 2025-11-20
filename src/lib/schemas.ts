@@ -142,7 +142,11 @@ export function parseAIResponse<T>(
 ): T {
   const result = safeParseJSON(raw, schema)
   if (!result.success) {
-    throw new Error(`AI response validation failed: ${result.error.errors.map(e => e.message).join(', ')}`)
+    const errorDetails = result.error.errors.map(e => {
+      const path = e.path.join('.')
+      return path ? `${path}: ${e.message}` : e.message
+    }).join('; ')
+    throw new Error(`AI response validation failed: ${errorDetails}`)
   }
   return result.data
 }

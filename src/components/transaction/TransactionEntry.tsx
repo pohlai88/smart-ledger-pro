@@ -171,12 +171,22 @@ export function TransactionEntry({ accounts, entries, accountingPeriods = [], on
       toast.success(`AI identified accounts (${suggestion.confidence}% confidence)`)
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Failed to analyze transaction'
+      console.error('Transaction parsing error details:', error)
+      
+      let userFriendlyMessage = 'Please check your description and try again.'
+      
+      if (errorMessage.includes('accounts') || errorMessage.includes('account code')) {
+        userFriendlyMessage = 'Make sure you have set up your Chart of Accounts first.'
+      } else if (errorMessage.includes('validation') || errorMessage.includes('schema')) {
+        userFriendlyMessage = 'The AI response was incomplete. Try rephrasing your transaction with more details (include amounts and account types like "cash", "bank", "revenue").'
+      } else if (errorMessage.includes('accountName')) {
+        userFriendlyMessage = 'AI response missing account details. Please try again or add accounts manually.'
+      }
+      
       toast.error('AI Analysis Failed', {
-        description: errorMessage.includes('accounts') 
-          ? 'Make sure you have set up your Chart of Accounts first.'
-          : 'Please check your description and try again. Include specific amounts and account types (e.g., cash, bank, revenue).'
+        description: userFriendlyMessage,
+        duration: 5000
       })
-      console.error('Transaction parsing error:', error)
     } finally {
       setIsProcessing(false)
     }
@@ -365,7 +375,7 @@ export function TransactionEntry({ accounts, entries, accountingPeriods = [], on
               </p>
               <div className="space-y-1 text-xs text-muted-foreground">
                 <p><strong>✓</strong> Include amounts, accounts, or just describe what happened</p>
-                <p><strong>✓</strong> "Issued invoice to collect stamping fees from LHDN"</p>
+                <p><strong>✓</strong> "Unicorn issued invoice to claim stamping fees RM150 from LHDN"</p>
                 <p><strong>✓</strong> "Customer paid $500 for invoice #123, plus $50 late fee"</p>
                 <p><strong>✓</strong> "Paid government regulatory fee $2000 by bank transfer"</p>
               </div>
