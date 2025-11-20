@@ -16,11 +16,16 @@ import { WelcomeDialog } from '@/components/onboarding/WelcomeDialog'
 import { createLedgerAIWizardSteps } from '@/components/onboarding/wizard-steps-new'
 
 function App() {
-  const [accounts, setAccounts] = useKV<Account[]>('accounts', [])
-  const [entries, setEntries] = useKV<JournalEntry[]>('journal-entries', [])
-  const [mappings, setMappings] = useKV<AccountMapping[]>('account-mappings', [])
-  const [aiLogs, setAiLogs] = useKV<AIAuditLog[]>('ai-audit-logs', [])
+  const [accountsRaw, setAccounts] = useKV<Account[]>('accounts', [])
+  const [entriesRaw, setEntries] = useKV<JournalEntry[]>('journal-entries', [])
+  const [mappingsRaw, setMappings] = useKV<AccountMapping[]>('account-mappings', [])
+  const [aiLogsRaw, setAiLogs] = useKV<AIAuditLog[]>('ai-audit-logs', [])
   const [hasCompletedTour, setHasCompletedTour] = useKV<boolean>('onboarding-completed', false)
+  
+  const accounts = Array.isArray(accountsRaw) ? accountsRaw : []
+  const entries = Array.isArray(entriesRaw) ? entriesRaw : []
+  const mappings = Array.isArray(mappingsRaw) ? mappingsRaw : []
+  const aiLogs = Array.isArray(aiLogsRaw) ? aiLogsRaw : []
   
   const [showWelcome, setShowWelcome] = useState(false)
   const [showOnboarding, setShowOnboarding] = useState(false)
@@ -37,13 +42,13 @@ function App() {
   
   const safeSetEntries = (updater: (current: JournalEntry[]) => JournalEntry[]) => {
     setEntries((current) => {
-      const safeArray = current || []
+      const safeArray = Array.isArray(current) ? current : []
       const updated = updater(safeArray)
       
       if (updated.length > safeArray.length) {
         const newEntry = updated[0]
         try {
-          assertInvariants(newEntry, accounts || [])
+          assertInvariants(newEntry, accounts)
         } catch (error) {
           toast.error(error instanceof Error ? error.message : 'Invalid journal entry')
           return safeArray
@@ -55,7 +60,10 @@ function App() {
   }
   
   const addAuditLog = (log: AIAuditLog) => {
-    setAiLogs((current) => [log, ...(current || [])].slice(0, 1000))
+    setAiLogs((current) => {
+      const safeArray = Array.isArray(current) ? current : []
+      return [log, ...safeArray].slice(0, 1000)
+    })
   }
 
   const handleOnboardingComplete = () => {
@@ -134,8 +142,8 @@ function App() {
 
           <TabsContent value="transactions" className="space-y-6">
             <TransactionEntry
-              accounts={accounts || []}
-              entries={entries || []}
+              accounts={accounts}
+              entries={entries}
               onAddEntry={(entry) => safeSetEntries((current) => [entry, ...current])}
               onUpdateEntry={(id, updated) =>
                 safeSetEntries((current) =>
@@ -143,10 +151,16 @@ function App() {
                 )
               }
               onDeleteEntry={(id) =>
-                setEntries((current) => (current || []).filter((e) => e.id !== id))
+                setEntries((current) => {
+                  const safeArray = Array.isArray(current) ? current : []
+                  return safeArray.filter((e) => e.id !== id)
+                })
               }
               onBulkDelete={(ids) =>
-                setEntries((current) => (current || []).filter((e) => !ids.includes(e.id)))
+                setEntries((current) => {
+                  const safeArray = Array.isArray(current) ? current : []
+                  return safeArray.filter((e) => !ids.includes(e.id))
+                })
               }
               onClearAll={() => setEntries([])}
               onAuditLog={addAuditLog}
@@ -155,31 +169,41 @@ function App() {
 
           <TabsContent value="accounts" className="space-y-6">
             <ChartOfAccounts
-              accounts={accounts || []}
-              onAddAccount={(account) => setAccounts((current) => [...(current || []), account])}
+              accounts={accounts}
+              onAddAccount={(account) => setAccounts((current) => {
+                const safeArray = Array.isArray(current) ? current : []
+                return [...safeArray, account]
+              })}
               onUpdateAccount={(id, updated) =>
-                setAccounts((current) =>
-                  (current || []).map((a) => (a.id === id ? { ...a, ...updated } : a))
-                )
+                setAccounts((current) => {
+                  const safeArray = Array.isArray(current) ? current : []
+                  return safeArray.map((a) => (a.id === id ? { ...a, ...updated } : a))
+                })
               }
               onDeleteAccount={(id) =>
-                setAccounts((current) => (current || []).filter((a) => a.id !== id))
+                setAccounts((current) => {
+                  const safeArray = Array.isArray(current) ? current : []
+                  return safeArray.filter((a) => a.id !== id)
+                })
               }
-              onImportAccounts={(imported) => setAccounts((current) => [...(current || []), ...imported])}
+              onImportAccounts={(imported) => setAccounts((current) => {
+                const safeArray = Array.isArray(current) ? current : []
+                return [...safeArray, ...imported]
+              })}
             />
           </TabsContent>
 
           <TabsContent value="mapping" className="space-y-6">
             <AccountMappingView
-              accounts={accounts || []}
-              mappings={mappings || []}
+              accounts={accounts}
+              mappings={mappings}
               onUpdateMappings={(updated) => setMappings(updated)}
               onAuditLog={addAuditLog}
             />
           </TabsContent>
 
           <TabsContent value="reports" className="space-y-6">
-            <ReportsView accounts={accounts || []} entries={entries || []} mappings={mappings || []} />
+            <ReportsView accounts={accounts} entries={entries} mappings={mappings} />
           </TabsContent>
         </Tabs>
       </main>
