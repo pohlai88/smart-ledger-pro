@@ -8,13 +8,15 @@ import { Progress } from '@/components/ui/progress'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Separator } from '@/components/ui/separator'
-import { UploadSimple, ArrowsLeftRight, CheckCircle, Warning, Sparkle, Info, XCircle } from '@phosphor-icons/react'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { UploadSimple, ArrowsLeftRight, CheckCircle, Warning, Sparkle, Info, XCircle, Target } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import type { Account, AccountMapping, AIAuditLog } from '@/lib/types'
 import { parseCSV, calculateConfidenceColor } from '@/lib/accounting'
 import { suggestAccountMappings } from '@/lib/ai-service'
 import { validateMappings, validateSingleMapping, getMappingStatistics } from '@/lib/mapping-validation'
 import type { MappingValidationError, MappingValidationWarning } from '@/lib/mapping-validation'
+import { AccuracyDemo } from './AccuracyDemo'
 
 interface AccountMappingViewProps {
   accounts: Account[]
@@ -209,13 +211,26 @@ export function AccountMappingView({ accounts, mappings, onUpdateMappings, onAud
 
   return (
     <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>Account Mapping</CardTitle>
-          <CardDescription>
-            Map legacy accounts to your current chart of accounts for migration and restructuring
-          </CardDescription>
-        </CardHeader>
+      <Tabs defaultValue="mapping" className="w-full">
+        <TabsList className="grid w-full grid-cols-2">
+          <TabsTrigger value="mapping" className="gap-2">
+            <ArrowsLeftRight className="w-4 h-4" />
+            Account Mapping
+          </TabsTrigger>
+          <TabsTrigger value="accuracy" className="gap-2">
+            <Target className="w-4 h-4" />
+            Accuracy Demo
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="mapping" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Account Mapping</CardTitle>
+              <CardDescription>
+                Map legacy accounts to your current chart of accounts for migration and restructuring
+              </CardDescription>
+            </CardHeader>
         <CardContent className="space-y-6">
           {accounts.length === 0 ? (
             <Alert>
@@ -482,6 +497,12 @@ export function AccountMappingView({ accounts, mappings, onUpdateMappings, onAud
           </div>
         </Card>
       )}
+        </TabsContent>
+
+        <TabsContent value="accuracy" className="space-y-6">
+          <AccuracyDemo accounts={accounts} />
+        </TabsContent>
+      </Tabs>
     </div>
   )
 }
