@@ -114,6 +114,46 @@ export function calculateConfidenceColor(confidence: number): string {
   return 'text-red-600'
 }
 
+export function sanitizeCSVCell(value: string | number): string {
+  if (typeof value === 'number') {
+    if (!isFinite(value)) return '0'
+    return value.toString()
+  }
+  
+  const str = String(value).trim()
+  
+  const dangerousChars = ['=', '+', '-', '@', '\t', '\r', '|']
+  const startsWithDangerous = dangerousChars.some(char => str.startsWith(char))
+  
+  let sanitized = str
+  
+  if (startsWithDangerous) {
+    sanitized = `'${str}`
+  }
+  
+  if (sanitized.includes('"')) {
+    sanitized = sanitized.replace(/"/g, '""')
+  }
+  
+  if (sanitized.includes(',') || sanitized.includes('\n') || sanitized.includes('\r') || sanitized.includes('"')) {
+    sanitized = `"${sanitized}"`
+  }
+  
+  return sanitized
+}
+
+export function generateSafeCSV(
+  headers: string[],
+  rows: (string | number)[][]
+): string {
+  const sanitizedHeaders = headers.map(sanitizeCSVCell).join(',')
+  const sanitizedRows = rows.map(row => 
+    row.map(sanitizeCSVCell).join(',')
+  )
+  
+  return [sanitizedHeaders, ...sanitizedRows].join('\n')
+}
+
 export function parseCSV(content: string): string[][] {
   const lines = content.split('\n').filter(line => line.trim())
   return lines.map(line => {
@@ -127,16 +167,34 @@ export function parseCSV(content: string): string[][] {
       if (char === '"') {
         insideQuotes = !insideQuotes
       } else if (char === ',' && !insideQuotes) {
-        values.push(currentValue.trim())
+        values.push(sanitizeImportedCell(currentValue.trim()))
         currentValue = ''
       } else {
         currentValue += char
       }
     }
     
-    values.push(currentValue.trim())
+    values.push(sanitizeImportedCell(currentValue.trim()))
     return values
   })
+}
+
+function sanitizeImportedCell(value: string): string {
+  let sanitized = value.replace(/^["']|["']$/g, '')
+  
+  const dangerousPatterns = [
+    /^[=+\-@]/,
+    /\|.*!/,
+    /<script/i,
+    /javascript:/i,
+    /data:/i
+  ]
+  
+  if (dangerousPatterns.some(pattern => pattern.test(sanitized))) {
+    sanitized = sanitized.replace(/^[=+\-@]/, '')
+  }
+  
+  return sanitized
 }
 
 export function generateId(): string {

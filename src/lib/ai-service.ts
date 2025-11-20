@@ -1,17 +1,19 @@
 /// <reference path="../vite-end.d.ts" />
 import "@github/spark/spark"
-import type { Account, TransactionSuggestion, AccountMapping } from './types'
-import { calculateStringSimilarity } from './accounting'
+import type { Account, TransactionSuggestion, AccountMapping, AIAuditLog } from './types'
+import { calculateStringSimilarity, generateId } from './accounting'
+import { parseAIResponse, AITransactionResponseSchema } from './schemas'
 
 export async function parseNaturalLanguageTransaction(
   description: string,
-  accounts: Account[]
+  accounts: Account[],
+  onAuditLog?: (log: AIAuditLog) => void
 ): Promise<TransactionSuggestion> {
   const accountsContext = accounts.map(acc => 
     `${acc.code} - ${acc.name} (${acc.type})`
   ).join('\n')
   
-  const prompt = window.spark.llmPrompt`You are an expert accountant. Parse this transaction description and create a double-entry journal entry.
+  const promptText = `You are an expert accountant. Parse this transaction description and create a double-entry journal entry.
 
 Transaction: "${description}"
 
@@ -50,14 +52,17 @@ Return a JSON object with this structure:
 
 Ensure debits equal credits. Use the exact account codes from the list above.`
 
+  const model = 'gpt-4o'
+  
   try {
-    const response = await window.spark.llm(prompt, 'gpt-4o', true)
-    const parsed = JSON.parse(response)
+    const rawResponse = await window.spark.llm(promptText, model, true)
     
-    const lines = parsed.lines.map((line: any) => {
+    const parsed = parseAIResponse(rawResponse, AITransactionResponseSchema)
+    
+    const lines = parsed.lines.map((line) => {
       const account = accounts.find(acc => acc.code === line.accountCode)
       if (!account) {
-        throw new Error(`Account ${line.accountCode} not found`)
+        throw new Error(`AI suggested invalid account code: ${line.accountCode}`)
       }
       
       return {
@@ -70,15 +75,44 @@ Ensure debits equal credits. Use the exact account codes from the list above.`
       }
     })
     
-    return {
+    const suggestion: TransactionSuggestion = {
       description,
       lines,
       reasoning: parsed.reasoning,
       confidence: parsed.confidence
     }
+    
+    if (onAuditLog) {
+      onAuditLog({
+        id: generateId(),
+        timestamp: new Date().toISOString(),
+        operation: 'parse_transaction',
+        prompt: promptText,
+        model,
+        rawResponse,
+        parsedResult: suggestion,
+        confidence: parsed.confidence
+      })
+    }
+    
+    return suggestion
   } catch (error) {
-    console.error('Error parsing transaction:', error)
-    throw new Error('Failed to parse transaction. Please try rephrasing.')
+    if (onAuditLog) {
+      onAuditLog({
+        id: generateId(),
+        timestamp: new Date().toISOString(),
+        operation: 'parse_transaction',
+        prompt: promptText,
+        model,
+        rawResponse: error instanceof Error ? error.message : 'Unknown error',
+        parsedResult: null,
+        userAction: 'rejected',
+        notes: error instanceof Error ? error.message : 'Failed to parse transaction'
+      })
+    }
+    
+    const errorMessage = error instanceof Error ? error.message : 'Failed to parse transaction'
+    throw new Error(`Transaction parsing failed: ${errorMessage}`)
   }
 }
 
@@ -141,13 +175,14 @@ export async function suggestAccountMappings(
 
 export async function explainJournalEntry(
   description: string,
-  lines: Array<{ accountName: string; accountType: string; debit: number; credit: number }>
+  lines: Array<{ accountName: string; accountType: string; debit: number; credit: number }>,
+  onAuditLog?: (log: AIAuditLog) => void
 ): Promise<string> {
   const linesContext = lines.map(line => 
     `${line.accountName} (${line.accountType}): Debit ${line.debit}, Credit ${line.credit}`
   ).join('\n')
   
-  const prompt = window.spark.llmPrompt`Explain this journal entry in simple terms for an accounting student:
+  const promptText = `Explain this journal entry in simple terms for an accounting student:
 
 Transaction: "${description}"
 
@@ -156,11 +191,40 @@ ${linesContext}
 
 Provide a clear, educational explanation of why each account is debited or credited based on accounting principles. Keep it under 100 words.`
 
+  const model = 'gpt-4o-mini'
+  
   try {
-    const explanation = await window.spark.llm(prompt, 'gpt-4o-mini', false)
-    return explanation.trim()
+    const explanation = await window.spark.llm(promptText, model, false)
+    const result = explanation.trim()
+    
+    if (onAuditLog) {
+      onAuditLog({
+        id: generateId(),
+        timestamp: new Date().toISOString(),
+        operation: 'explain_entry',
+        prompt: promptText,
+        model,
+        rawResponse: result,
+        parsedResult: result
+      })
+    }
+    
+    return result
   } catch (error) {
-    console.error('Error explaining entry:', error)
+    if (onAuditLog) {
+      onAuditLog({
+        id: generateId(),
+        timestamp: new Date().toISOString(),
+        operation: 'explain_entry',
+        prompt: promptText,
+        model,
+        rawResponse: error instanceof Error ? error.message : 'Unknown error',
+        parsedResult: null,
+        userAction: 'rejected',
+        notes: error instanceof Error ? error.message : 'Failed to generate explanation'
+      })
+    }
+    
     return 'Unable to generate explanation at this time.'
   }
 }

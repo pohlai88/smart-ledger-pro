@@ -104,3 +104,17 @@ export interface User {
   isOwner: boolean
   role?: 'admin' | 'accountant' | 'viewer'
 }
+
+export interface AIAuditLog {
+  id: string
+  timestamp: string
+  userId?: string
+  operation: 'parse_transaction' | 'suggest_mapping' | 'explain_entry'
+  prompt: string
+  model: string
+  rawResponse: string
+  parsedResult: any
+  confidence?: number
+  userAction?: 'accepted' | 'rejected' | 'modified'
+  notes?: string
+}

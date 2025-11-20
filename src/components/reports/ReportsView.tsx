@@ -6,7 +6,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { FileArrowDown, Info } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import type { Account, JournalEntry, AccountMapping } from '@/lib/types'
-import { formatCurrency, formatDate } from '@/lib/accounting'
+import { formatCurrency, formatDate, generateSafeCSV } from '@/lib/accounting'
 
 interface ReportsViewProps {
   accounts: Account[]
@@ -21,22 +21,20 @@ export function ReportsView({ accounts, entries, mappings }: ReportsViewProps) {
       return
     }
 
-    const csv = [
-      ['Date', 'Reference', 'Description', 'Account Code', 'Account Name', 'Debit', 'Credit'].join(','),
-      ...entries.flatMap(entry =>
-        entry.lines.map(line =>
-          [
-            entry.date,
-            entry.reference || '',
-            `"${entry.description}"`,
-            line.accountCode,
-            `"${line.accountName}"`,
-            line.debit,
-            line.credit
-          ].join(',')
-        )
-      )
-    ].join('\n')
+    const headers = ['Date', 'Reference', 'Description', 'Account Code', 'Account Name', 'Debit', 'Credit']
+    const rows = entries.flatMap(entry =>
+      entry.lines.map(line => [
+        entry.date,
+        entry.reference || '',
+        entry.description,
+        line.accountCode,
+        line.accountName,
+        line.debit,
+        line.credit
+      ])
+    )
+
+    const csv = generateSafeCSV(headers, rows)
 
     const blob = new Blob([csv], { type: 'text/csv' })
     const url = URL.createObjectURL(blob)
@@ -54,18 +52,16 @@ export function ReportsView({ accounts, entries, mappings }: ReportsViewProps) {
       return
     }
 
-    const csv = [
-      ['Code', 'Name', 'Type', 'Standard', 'Description'].join(','),
-      ...accounts.map(account =>
-        [
-          account.code,
-          `"${account.name}"`,
-          account.type,
-          account.standard,
-          account.description ? `"${account.description}"` : ''
-        ].join(',')
-      )
-    ].join('\n')
+    const headers = ['Code', 'Name', 'Type', 'Standard', 'Description']
+    const rows = accounts.map(account => [
+      account.code,
+      account.name,
+      account.type,
+      account.standard,
+      account.description || ''
+    ])
+
+    const csv = generateSafeCSV(headers, rows)
 
     const blob = new Blob([csv], { type: 'text/csv' })
     const url = URL.createObjectURL(blob)
@@ -83,19 +79,17 @@ export function ReportsView({ accounts, entries, mappings }: ReportsViewProps) {
       return
     }
 
-    const csv = [
-      ['Old Code', 'Old Name', 'New Code', 'New Name', 'Confidence', 'Status'].join(','),
-      ...mappings.map(mapping =>
-        [
-          mapping.oldAccountCode,
-          `"${mapping.oldAccountName}"`,
-          mapping.newAccountCode,
-          `"${mapping.newAccountName}"`,
-          mapping.confidence,
-          mapping.status
-        ].join(',')
-      )
-    ].join('\n')
+    const headers = ['Old Code', 'Old Name', 'New Code', 'New Name', 'Confidence', 'Status']
+    const rows = mappings.map(mapping => [
+      mapping.oldAccountCode,
+      mapping.oldAccountName,
+      mapping.newAccountCode,
+      mapping.newAccountName,
+      mapping.confidence,
+      mapping.status
+    ])
+
+    const csv = generateSafeCSV(headers, rows)
 
     const blob = new Blob([csv], { type: 'text/csv' })
     const url = URL.createObjectURL(blob)

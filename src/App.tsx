@@ -2,17 +2,44 @@ import { useState } from 'react'
 import { useKV } from '@github/spark/hooks'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Toaster } from '@/components/ui/sonner'
+import { toast } from 'sonner'
 import { Calculator, Table, ArrowsLeftRight, FileArrowDown } from '@phosphor-icons/react'
-import type { Account, JournalEntry, AccountMapping } from '@/lib/types'
+import type { Account, JournalEntry, AccountMapping, AIAuditLog } from '@/lib/types'
 import { TransactionEntry } from '@/components/transaction/TransactionEntry'
 import { ChartOfAccounts } from '@/components/accounts/ChartOfAccounts'
 import { AccountMappingView } from '@/components/mapping/AccountMappingView'
 import { ReportsView } from '@/components/reports/ReportsView'
+import { assertInvariants } from '@/lib/ledger-invariants'
 
 function App() {
   const [accounts, setAccounts] = useKV<Account[]>('accounts', [])
   const [entries, setEntries] = useKV<JournalEntry[]>('journal-entries', [])
   const [mappings, setMappings] = useKV<AccountMapping[]>('account-mappings', [])
+  const [aiLogs, setAiLogs] = useKV<AIAuditLog[]>('ai-audit-logs', [])
+  
+  const safeSetEntries = (updater: (current: JournalEntry[]) => JournalEntry[]) => {
+    setEntries((current) => {
+      const safeArray = current || []
+      const updated = updater(safeArray)
+      
+      if (updated.length > safeArray.length) {
+        const newEntry = updated[0]
+        try {
+          assertInvariants(newEntry, accounts || [])
+        } catch (error) {
+          toast.error(error instanceof Error ? error.message : 'Invalid journal entry')
+          return safeArray
+        }
+      }
+      
+      return updated
+    })
+  }
+  
+  const addAuditLog = (log: AIAuditLog) => {
+    setAiLogs((current) => [log, ...(current || [])].slice(0, 1000))
+  }
+  
   const [activeTab, setActiveTab] = useState('transactions')
 
   return (
@@ -53,15 +80,16 @@ function App() {
             <TransactionEntry
               accounts={accounts || []}
               entries={entries || []}
-              onAddEntry={(entry) => setEntries((current) => [entry, ...(current || [])])}
+              onAddEntry={(entry) => safeSetEntries((current) => [entry, ...current])}
               onUpdateEntry={(id, updated) =>
-                setEntries((current) =>
-                  (current || []).map((e) => (e.id === id ? { ...e, ...updated } : e))
+                safeSetEntries((current) =>
+                  current.map((e) => (e.id === id ? { ...e, ...updated } : e))
                 )
               }
               onDeleteEntry={(id) =>
                 setEntries((current) => (current || []).filter((e) => e.id !== id))
               }
+              onAuditLog={addAuditLog}
             />
           </TabsContent>
 
@@ -85,7 +113,8 @@ function App() {
             <AccountMappingView
               accounts={accounts || []}
               mappings={mappings || []}
-              onUpdateMappings={setMappings}
+              onUpdateMappings={(updated) => setMappings(updated)}
+              onAuditLog={addAuditLog}
             />
           </TabsContent>
 

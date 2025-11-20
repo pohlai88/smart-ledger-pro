@@ -10,7 +10,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Separator } from '@/components/ui/separator'
 import { UploadSimple, ArrowsLeftRight, CheckCircle, Warning, Sparkle } from '@phosphor-icons/react'
 import { toast } from 'sonner'
-import type { Account, AccountMapping } from '@/lib/types'
+import type { Account, AccountMapping, AIAuditLog } from '@/lib/types'
 import { parseCSV, calculateConfidenceColor } from '@/lib/accounting'
 import { suggestAccountMappings } from '@/lib/ai-service'
 
@@ -18,9 +18,10 @@ interface AccountMappingViewProps {
   accounts: Account[]
   mappings: AccountMapping[]
   onUpdateMappings: (mappings: AccountMapping[]) => void
+  onAuditLog?: (log: AIAuditLog) => void
 }
 
-export function AccountMappingView({ accounts, mappings, onUpdateMappings }: AccountMappingViewProps) {
+export function AccountMappingView({ accounts, mappings, onUpdateMappings, onAuditLog }: AccountMappingViewProps) {
   const [isProcessing, setIsProcessing] = useState(false)
   const [oldAccounts, setOldAccounts] = useState<Array<{ code: string; name: string; type?: string }>>([])
   const fileInputRef = useRef<HTMLInputElement>(null)

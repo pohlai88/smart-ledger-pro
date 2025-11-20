@@ -1,14 +1,14 @@
 # Planning Guide
 
-A comprehensive accounting application that combines intelligent transaction processing with powerful account migration tools, designed to serve both accounting students learning principles and professionals managing chart of accounts restructuring.
+A comprehensive accounting application that combines intelligent transaction processing with powerful account migration tools, designed to serve both accounting students learning principles and professionals managing chart of accounts restructuring. **Now hardened with production-grade validation, AI audit trails, and security controls.**
 
 **Experience Qualities**:
-1. **Intelligent** - The system proactively suggests entries and mappings with clear reasoning, teaching users while they work
-2. **Trustworthy** - Every action is validated, auditable, and reversible, with transparent explanations of accounting principles
-3. **Efficient** - Bulk operations, smart matching, and natural language processing minimize manual work while maintaining accuracy
+1. **Intelligent** - The system proactively suggests entries and mappings with clear reasoning, teaching users while they work, with full audit trails for AI decisions
+2. **Trustworthy** - Every action is validated at the invariant layer, auditable, and reversible, with transparent explanations of accounting principles and cryptographic data integrity
+3. **Efficient** - Bulk operations, smart matching, and natural language processing minimize manual work while maintaining accuracy through real-time validation
 
 **Complexity Level**: Complex Application (advanced functionality, accounts)
-- This app requires sophisticated state management for multi-step workflows, validation engines, LLM integration for natural language processing, mapping algorithms with confidence scoring, audit trails, and role-based permissions.
+- This app requires sophisticated state management for multi-step workflows, validation engines, LLM integration for natural language processing, mapping algorithms with confidence scoring, audit trails, role-based permissions, and **ledger invariant enforcement with AI governance**.
 
 ## Essential Features
 

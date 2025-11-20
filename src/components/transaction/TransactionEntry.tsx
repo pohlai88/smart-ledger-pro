@@ -10,7 +10,7 @@ import { Separator } from '@/components/ui/separator'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Plus, Sparkle, CheckCircle, Warning, GraduationCap, Trash } from '@phosphor-icons/react'
 import { toast } from 'sonner'
-import type { Account, JournalEntry, JournalLine } from '@/lib/types'
+import type { Account, JournalEntry, JournalLine, AIAuditLog } from '@/lib/types'
 import { parseNaturalLanguageTransaction } from '@/lib/ai-service'
 import { validateJournalEntry, calculateBalance, formatCurrency, generateId } from '@/lib/accounting'
 import { JournalEntryList } from './JournalEntryList'
@@ -21,9 +21,10 @@ interface TransactionEntryProps {
   onAddEntry: (entry: JournalEntry) => void
   onUpdateEntry: (id: string, updated: Partial<JournalEntry>) => void
   onDeleteEntry: (id: string) => void
+  onAuditLog?: (log: AIAuditLog) => void
 }
 
-export function TransactionEntry({ accounts, entries, onAddEntry, onUpdateEntry, onDeleteEntry }: TransactionEntryProps) {
+export function TransactionEntry({ accounts, entries, onAddEntry, onUpdateEntry, onDeleteEntry, onAuditLog }: TransactionEntryProps) {
   const [description, setDescription] = useState('')
   const [reference, setReference] = useState('')
   const [date, setDate] = useState(new Date().toISOString().split('T')[0])
@@ -48,7 +49,7 @@ export function TransactionEntry({ accounts, entries, onAddEntry, onUpdateEntry,
 
     setIsProcessing(true)
     try {
-      const suggestion = await parseNaturalLanguageTransaction(description, accounts)
+      const suggestion = await parseNaturalLanguageTransaction(description, accounts, onAuditLog)
       
       const newLines: JournalLine[] = suggestion.lines.map(line => ({
         id: generateId(),
