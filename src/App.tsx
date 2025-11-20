@@ -89,6 +89,10 @@ function App() {
               onDeleteEntry={(id) =>
                 setEntries((current) => (current || []).filter((e) => e.id !== id))
               }
+              onBulkDelete={(ids) =>
+                setEntries((current) => (current || []).filter((e) => !ids.includes(e.id)))
+              }
+              onClearAll={() => setEntries([])}
               onAuditLog={addAuditLog}
             />
           </TabsContent>

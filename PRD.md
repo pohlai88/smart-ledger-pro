@@ -20,11 +20,14 @@ A comprehensive accounting application that combines intelligent transaction pro
 - **Success criteria**: All accounts have valid codes, types, and parent relationships; standards compliance rules applied; users understand framework trade-offs through KPMG guidance
 
 ### Natural Language Transaction Entry
-- **Functionality**: Parse plain English descriptions and generate double-entry journal entries using LLM with intelligent account identification
-- **Purpose**: Makes accounting accessible and reduces errors by automating journal entry creation with AI-guided account selection
-- **Trigger**: User types transaction description in natural language
-- **Progression**: Type description → AI analyzes and identifies accounts → Suggests debit/credit entries with explanations → User reviews/adjusts accounts and amounts → Entry auto-saves when balanced → Appears in journal
-- **Success criteria**: Transactions parse accurately 90%+ of time, debits always equal credits, entries follow accounting principles, account selection is grouped by type with educational hints
+- **Functionality**: Parse plain English descriptions and generate double-entry journal entries using LLM with intelligent account identification. Now includes document import with OCR for receipts, invoices, and bank statements, plus bulk operations for managing multiple entries
+- **Purpose**: Makes accounting accessible and reduces errors by automating journal entry creation with AI-guided account selection, document scanning, and efficient bulk management
+- **Trigger**: User types transaction description in natural language, uploads a document image/PDF, or selects multiple entries for bulk operations
+- **Progression**: 
+  - Manual Entry: Type description → AI analyzes and identifies accounts → Suggests debit/credit entries with explanations → User reviews/adjusts accounts and amounts → Entry auto-saves when balanced → Appears in journal
+  - Document Import: Upload receipt/invoice/statement → AI OCR extracts text and amounts → Analyzes transaction details → Suggests journal entry → User reviews → Entry created automatically
+  - Bulk Operations: Select multiple entries using checkboxes → Choose bulk delete or clear all → Confirm action → Entries removed with audit trail
+- **Success criteria**: Transactions parse accurately 90%+ of time, OCR extracts document data with 70%+ confidence, debits always equal credits, entries follow accounting principles, bulk operations process correctly, selection UI is intuitive
 
 ### Legacy Account Mapping Engine
 - **Functionality**: Map old chart of accounts to new structure with AI-assisted matching, bulk operations, and simulation

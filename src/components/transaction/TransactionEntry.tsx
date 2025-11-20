@@ -8,12 +8,14 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Plus, Sparkle, CheckCircle, Warning, GraduationCap, Trash, Lightbulb, ArrowsLeftRight } from '@phosphor-icons/react'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Plus, Sparkle, CheckCircle, Warning, GraduationCap, Trash, Lightbulb, ArrowsLeftRight, FileArrowUp } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import type { Account, JournalEntry, JournalLine, AIAuditLog } from '@/lib/types'
 import { parseNaturalLanguageTransaction } from '@/lib/ai-service'
 import { validateJournalEntry, calculateBalance, formatCurrency, generateId } from '@/lib/accounting'
 import { JournalEntryList } from './JournalEntryList'
+import { DocumentImport } from './DocumentImport'
 
 interface TransactionEntryProps {
   accounts: Account[]
@@ -21,6 +23,8 @@ interface TransactionEntryProps {
   onAddEntry: (entry: JournalEntry) => void
   onUpdateEntry: (id: string, updated: Partial<JournalEntry>) => void
   onDeleteEntry: (id: string) => void
+  onBulkDelete: (ids: string[]) => void
+  onClearAll: () => void
   onAuditLog?: (log: AIAuditLog) => void
 }
 
@@ -30,7 +34,7 @@ interface AccountSuggestion {
   confidence: number
 }
 
-export function TransactionEntry({ accounts, entries, onAddEntry, onUpdateEntry, onDeleteEntry, onAuditLog }: TransactionEntryProps) {
+export function TransactionEntry({ accounts, entries, onAddEntry, onUpdateEntry, onDeleteEntry, onBulkDelete, onClearAll, onAuditLog }: TransactionEntryProps) {
   const [description, setDescription] = useState('')
   const [reference, setReference] = useState('')
   const [date, setDate] = useState(new Date().toISOString().split('T')[0])
@@ -166,7 +170,20 @@ export function TransactionEntry({ accounts, entries, onAddEntry, onUpdateEntry,
 
   return (
     <div className="space-y-6">
-      <Card>
+      <Tabs defaultValue="manual" className="w-full">
+        <TabsList className="grid w-full grid-cols-2">
+          <TabsTrigger value="manual">
+            <Sparkle className="w-4 h-4 mr-2" />
+            Manual Entry
+          </TabsTrigger>
+          <TabsTrigger value="import">
+            <FileArrowUp className="w-4 h-4 mr-2" />
+            Import Document
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="manual" className="space-y-6 mt-6">
+          <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
@@ -492,11 +509,23 @@ export function TransactionEntry({ accounts, entries, onAddEntry, onUpdateEntry,
           </div>
         </CardContent>
       </Card>
+        </TabsContent>
+
+        <TabsContent value="import" className="space-y-6 mt-6">
+          <DocumentImport
+            accounts={accounts}
+            onAddEntry={onAddEntry}
+            onAuditLog={onAuditLog}
+          />
+        </TabsContent>
+      </Tabs>
 
       <JournalEntryList
         entries={entries}
         accounts={accounts}
         onDeleteEntry={onDeleteEntry}
+        onBulkDelete={onBulkDelete}
+        onClearAll={onClearAll}
       />
     </div>
   )
