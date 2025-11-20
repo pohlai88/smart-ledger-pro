@@ -47,8 +47,8 @@ export const createLedgerAIWizardSteps = (): WizardStep[] => {
                   <Calculator className="w-5 h-5 text-primary" />
                 </div>
                 <div>
-                  <h4 className="font-semibold text-sm mb-1">Natural Language Entry</h4>
-                  <p className="text-xs text-muted-foreground">Type transactions in plain English</p>
+                  <h4 className="font-semibold text-sm mb-1">Structured Entry</h4>
+                  <p className="text-xs text-muted-foreground">Select transaction details from dropdowns</p>
                 </div>
               </div>
             </Card>
@@ -91,8 +91,8 @@ export const createLedgerAIWizardSteps = (): WizardStep[] => {
     },
     {
       id: 'transaction-demo',
-      title: 'Try Natural Language Entry',
-      description: 'Simply type what happened in plain English. Our AI will automatically create the proper double-entry journal with debits and credits.',
+      title: 'Try Structured Entry',
+      description: 'Select the transaction type, enter the amount, and choose the payment method. Our AI will automatically create the proper double-entry journal with debits and credits.',
       canProgress: true,
       content: <TransactionDemoStep />,
     },
@@ -288,7 +288,7 @@ export const createLedgerAIWizardSteps = (): WizardStep[] => {
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-primary font-bold">2.</span>
-                <span>Try entering a transaction using natural language like "Paid $500 for office supplies"</span>
+                <span>Enter a transaction by selecting the type, amount, and payment method from the dropdowns</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-primary font-bold">3.</span>
@@ -306,31 +306,62 @@ export const createLedgerAIWizardSteps = (): WizardStep[] => {
 }
 
 function TransactionDemoStep() {
-  const [input, setInput] = useState('')
+  const [transactionType, setTransactionType] = useState('')
+  const [amount, setAmount] = useState('')
+  const [paymentMethod, setPaymentMethod] = useState('')
   const [showResult, setShowResult] = useState(false)
 
   const handleTry = () => {
-    if (input.trim()) {
+    if (transactionType && amount && paymentMethod) {
       setShowResult(true)
     }
   }
 
+  const isValid = transactionType && amount && paymentMethod
+
   return (
     <div className="space-y-4">
       <Card className="p-4 border-2 border-dashed border-primary/30 bg-primary/5">
-        <label className="text-sm font-medium mb-2 block">Try it yourself:</label>
-        <div className="flex gap-2">
-          <Input
-            placeholder='Example: "Paid $1000 rent with check 1234"'
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && handleTry()}
-            className="flex-1"
-          />
-          <Button onClick={handleTry} disabled={!input.trim()}>
-            <Sparkle className="w-4 h-4" />
-          </Button>
+        <label className="text-sm font-medium mb-3 block">Try it yourself:</label>
+        <div className="grid gap-3 sm:grid-cols-3 mb-3">
+          <div>
+            <select
+              className="w-full px-3 py-2 bg-background border border-input rounded-md text-sm"
+              value={transactionType}
+              onChange={(e) => setTransactionType(e.target.value)}
+            >
+              <option value="">Transaction type...</option>
+              <option value="Paid for">Paid for</option>
+              <option value="Received payment">Received payment</option>
+              <option value="Purchased">Purchased</option>
+            </select>
+          </div>
+          <div>
+            <input
+              type="number"
+              className="w-full px-3 py-2 bg-background border border-input rounded-md text-sm font-mono"
+              placeholder="Amount (e.g., 1000)"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+            />
+          </div>
+          <div>
+            <select
+              className="w-full px-3 py-2 bg-background border border-input rounded-md text-sm"
+              value={paymentMethod}
+              onChange={(e) => setPaymentMethod(e.target.value)}
+            >
+              <option value="">Payment method...</option>
+              <option value="check">Check</option>
+              <option value="cash">Cash</option>
+              <option value="bank transfer">Bank Transfer</option>
+            </select>
+          </div>
         </div>
+        <Button onClick={handleTry} disabled={!isValid} className="w-full">
+          <Sparkle className="w-4 h-4 mr-2" />
+          Generate Entry
+        </Button>
       </Card>
 
       {showResult && (
@@ -347,7 +378,7 @@ function TransactionDemoStep() {
                 </Badge>
                 <span className="font-medium text-sm">Rent Expense</span>
               </div>
-              <span className="font-mono font-semibold">$1,000.00</span>
+              <span className="font-mono font-semibold">${amount || '0.00'}</span>
             </div>
             <div className="flex items-center justify-between p-3 bg-background rounded-lg border">
               <div className="flex items-center gap-3">
@@ -356,19 +387,19 @@ function TransactionDemoStep() {
                 </Badge>
                 <span className="font-medium text-sm">Cash</span>
               </div>
-              <span className="font-mono font-semibold">$1,000.00</span>
+              <span className="font-mono font-semibold">${amount || '0.00'}</span>
             </div>
           </div>
           <p className="text-xs text-muted-foreground mt-3 p-2 bg-muted/50 rounded">
             <strong>Explanation:</strong> Rent expense increases (debit) and cash decreases (credit). 
-            The entry is balanced at $1,000.
+            The entry is balanced at ${amount || '0.00'}.
           </p>
         </Card>
       )}
 
       {!showResult && (
         <div className="text-xs text-muted-foreground text-center p-4">
-          Type a transaction above and click the sparkle button to see AI in action
+          Fill in all three fields above and click Generate Entry to see AI in action
         </div>
       )}
     </div>
