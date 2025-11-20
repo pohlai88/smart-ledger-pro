@@ -1,0 +1,575 @@
+import type { AccountType } from './types'
+
+export interface MFRSReference {
+  section: string
+  title: string
+  description: string
+  accountTypes: AccountType[]
+  kpmgGuidance?: string
+  disclosureRequired?: boolean
+  disclosureNotes?: string[]
+}
+
+export const mfrsReferenceLibrary: Record<string, MFRSReference> = {
+  'MFRS 101': {
+    section: 'MFRS 101',
+    title: 'Presentation of Financial Statements',
+    description: 'Overall requirements for presentation of financial statements, going concern, and accrual basis of accounting',
+    accountTypes: ['Asset', 'Liability', 'Equity', 'Revenue', 'Expense'],
+    kpmgGuidance: 'Ensure consistent presentation and classification of items in financial statements',
+    disclosureRequired: true,
+    disclosureNotes: [
+      'Statement of compliance with MFRS',
+      'Basis of measurement and accounting policies applied',
+      'Key sources of estimation uncertainty',
+      'Capital management disclosures'
+    ]
+  },
+  'MFRS 102': {
+    section: 'MFRS 102',
+    title: 'Inventories',
+    description: 'Accounting treatment for inventories measured at lower of cost and net realizable value',
+    accountTypes: ['Asset', 'Expense'],
+    kpmgGuidance: 'Cost includes purchase price, conversion costs, and other costs incurred in bringing inventories to present location and condition',
+    disclosureRequired: true,
+    disclosureNotes: [
+      'Accounting policies for inventories',
+      'Carrying amount by classification',
+      'Amount recognized as expense (cost of sales)',
+      'Write-downs and reversals'
+    ]
+  },
+  'MFRS 107': {
+    section: 'MFRS 107',
+    title: 'Statement of Cash Flows',
+    description: 'Requirements for presenting information about cash flows during the period',
+    accountTypes: ['Asset'],
+    kpmgGuidance: 'Classify cash flows into operating, investing, and financing activities',
+    disclosureRequired: true,
+    disclosureNotes: [
+      'Components of cash and cash equivalents',
+      'Reconciliation to amounts in statement of financial position',
+      'Significant non-cash transactions'
+    ]
+  },
+  'MFRS 108': {
+    section: 'MFRS 108',
+    title: 'Accounting Policies, Changes in Accounting Estimates and Errors',
+    description: 'Criteria for selecting and changing accounting policies, changes in estimates, and corrections of errors',
+    accountTypes: ['Asset', 'Liability', 'Equity', 'Revenue', 'Expense'],
+    kpmgGuidance: 'Apply changes in accounting policies retrospectively, changes in estimates prospectively',
+    disclosureRequired: true,
+    disclosureNotes: [
+      'Nature and reason for changes',
+      'Amount of adjustment for current and prior periods',
+      'Impact on earnings per share'
+    ]
+  },
+  'MFRS 109': {
+    section: 'MFRS 109',
+    title: 'Financial Instruments',
+    description: 'Recognition, measurement, and disclosure of financial instruments including expected credit losses',
+    accountTypes: ['Asset', 'Liability', 'Expense', 'Revenue'],
+    kpmgGuidance: 'Classify financial assets as amortized cost, FVOCI, or FVTPL based on business model and cash flow characteristics',
+    disclosureRequired: true,
+    disclosureNotes: [
+      'Basis of classification and measurement',
+      'Credit risk management and expected credit losses',
+      'Fair value disclosures',
+      'Hedging activities and risk management'
+    ]
+  },
+  'MFRS 110': {
+    section: 'MFRS 110',
+    title: 'Consolidated Financial Statements',
+    description: 'Requirements for preparation and presentation of consolidated financial statements',
+    accountTypes: ['Asset', 'Liability', 'Equity'],
+    kpmgGuidance: 'Consolidate when control exists (power, exposure to variable returns, and ability to use power)',
+    disclosureRequired: true,
+    disclosureNotes: [
+      'Composition of the group',
+      'Non-controlling interests',
+      'Restrictions on assets and liabilities',
+      'Significant judgments in determining control'
+    ]
+  },
+  'MFRS 112': {
+    section: 'MFRS 112',
+    title: 'Income Taxes',
+    description: 'Accounting for current and deferred tax consequences of transactions and events',
+    accountTypes: ['Asset', 'Liability', 'Expense'],
+    kpmgGuidance: 'Recognize deferred tax for temporary differences between accounting and tax bases',
+    disclosureRequired: true,
+    disclosureNotes: [
+      'Components of tax expense',
+      'Reconciliation of effective tax rate',
+      'Deferred tax assets and liabilities',
+      'Unutilized tax losses and tax credits'
+    ]
+  },
+  'MFRS 115': {
+    section: 'MFRS 115',
+    title: 'Revenue from Contracts with Customers',
+    description: '5-step model for revenue recognition: identify contract, performance obligations, determine price, allocate price, recognize revenue',
+    accountTypes: ['Revenue', 'Asset', 'Liability'],
+    kpmgGuidance: 'Recognize revenue when (or as) performance obligations are satisfied by transferring promised goods or services',
+    disclosureRequired: true,
+    disclosureNotes: [
+      'Disaggregation of revenue',
+      'Contract balances (receivables, contract assets, contract liabilities)',
+      'Performance obligations',
+      'Significant judgments',
+      'Assets recognized from costs to obtain or fulfill contracts'
+    ]
+  },
+  'MFRS 116': {
+    section: 'MFRS 116',
+    title: 'Property, Plant and Equipment',
+    description: 'Recognition, measurement, depreciation, and impairment of property, plant and equipment',
+    accountTypes: ['Asset', 'Expense'],
+    kpmgGuidance: 'Measure at cost less accumulated depreciation and impairment, or use revaluation model',
+    disclosureRequired: true,
+    disclosureNotes: [
+      'Measurement bases and depreciation methods',
+      'Useful lives or depreciation rates',
+      'Gross carrying amount and accumulated depreciation',
+      'Reconciliation of carrying amounts',
+      'Revaluation details if applicable'
+    ]
+  },
+  'MFRS 117': {
+    section: 'MFRS 117',
+    title: 'Leases',
+    description: 'Lessee recognizes right-of-use asset and lease liability for all leases (with limited exceptions)',
+    accountTypes: ['Asset', 'Liability', 'Expense'],
+    kpmgGuidance: 'Recognize lease liability at PV of lease payments and ROU asset at initial measurement of liability plus initial direct costs',
+    disclosureRequired: true,
+    disclosureNotes: [
+      'ROU assets by class',
+      'Maturity analysis of lease liabilities',
+      'Expenses for short-term and low-value leases',
+      'Total cash outflow for leases',
+      'Additions, modifications, and reassessments'
+    ]
+  },
+  'MFRS 119': {
+    section: 'MFRS 119',
+    title: 'Employee Benefits',
+    description: 'Accounting for all forms of employee benefits including short-term, post-employment, and termination benefits',
+    accountTypes: ['Liability', 'Expense', 'Equity'],
+    kpmgGuidance: 'Recognize liability when employee has provided service and expense as services are consumed',
+    disclosureRequired: true,
+    disclosureNotes: [
+      'Description of defined benefit plans',
+      'Amounts recognized in financial statements',
+      'Key actuarial assumptions',
+      'Sensitivity analysis',
+      'Funding arrangements and policy'
+    ]
+  },
+  'MFRS 123': {
+    section: 'MFRS 123',
+    title: 'Borrowing Costs',
+    description: 'Capitalization of borrowing costs directly attributable to acquisition, construction or production of qualifying assets',
+    accountTypes: ['Asset', 'Expense'],
+    kpmgGuidance: 'Capitalize borrowing costs for qualifying assets; expense all other borrowing costs',
+    disclosureRequired: true,
+    disclosureNotes: [
+      'Amount of borrowing costs capitalized',
+      'Capitalization rate used'
+    ]
+  },
+  'MFRS 124': {
+    section: 'MFRS 124',
+    title: 'Related Party Disclosures',
+    description: 'Disclosure requirements for related party relationships and transactions',
+    accountTypes: ['Asset', 'Liability', 'Revenue', 'Expense'],
+    kpmgGuidance: 'Disclose relationships and transactions that could affect financial position and performance',
+    disclosureRequired: true,
+    disclosureNotes: [
+      'Nature of related party relationships',
+      'Outstanding balances and terms',
+      'Transactions with key management personnel',
+      'Guarantees given or received'
+    ]
+  },
+  'MFRS 128': {
+    section: 'MFRS 128',
+    title: 'Investments in Associates and Joint Ventures',
+    description: 'Application of equity method for investments in associates and joint ventures',
+    accountTypes: ['Asset', 'Revenue'],
+    kpmgGuidance: 'Apply equity method: recognize initial investment at cost, adjust for share of post-acquisition profits/losses',
+    disclosureRequired: true,
+    disclosureNotes: [
+      'Nature, extent and financial effects',
+      'Fair value if quoted price available',
+      'Summarized financial information',
+      'Unrecognized share of losses'
+    ]
+  },
+  'MFRS 132': {
+    section: 'MFRS 132',
+    title: 'Financial Instruments: Presentation',
+    description: 'Classification of financial instruments as liability or equity and offsetting',
+    accountTypes: ['Asset', 'Liability', 'Equity'],
+    kpmgGuidance: 'Classify as liability if contractual obligation to deliver cash or another financial asset',
+    disclosureRequired: true,
+    disclosureNotes: [
+      'Terms and conditions of financial instruments',
+      'Carrying amounts by category',
+      'Details of offsetting arrangements'
+    ]
+  },
+  'MFRS 136': {
+    section: 'MFRS 136',
+    title: 'Impairment of Assets',
+    description: 'Procedures to ensure assets are not carried above recoverable amount',
+    accountTypes: ['Asset', 'Expense'],
+    kpmgGuidance: 'Test for impairment when indicators exist; recognize impairment loss when carrying amount exceeds recoverable amount',
+    disclosureRequired: true,
+    disclosureNotes: [
+      'Impairment losses recognized and reversed',
+      'Events leading to impairment',
+      'Key assumptions for value in use calculations',
+      'Goodwill impairment testing'
+    ]
+  },
+  'MFRS 137': {
+    section: 'MFRS 137',
+    title: 'Provisions, Contingent Liabilities and Contingent Assets',
+    description: 'Recognition and measurement of provisions based on present obligation, probable outflow, and reliable estimate',
+    accountTypes: ['Liability', 'Expense'],
+    kpmgGuidance: 'Recognize provision when present obligation exists from past event, probable outflow, and amount can be reliably estimated',
+    disclosureRequired: true,
+    disclosureNotes: [
+      'Nature and timing of obligations',
+      'Carrying amount and movements',
+      'Major assumptions about future events',
+      'Contingent liabilities not recognized'
+    ]
+  },
+  'MFRS 138': {
+    section: 'MFRS 138',
+    title: 'Intangible Assets',
+    description: 'Recognition, measurement and disclosure of intangible assets (identifiable, non-monetary, without physical substance)',
+    accountTypes: ['Asset', 'Expense'],
+    kpmgGuidance: 'Recognize if probable future economic benefits and cost can be measured reliably; research costs expensed, development costs capitalized if criteria met',
+    disclosureRequired: true,
+    disclosureNotes: [
+      'Useful lives (finite or indefinite)',
+      'Amortization methods and rates',
+      'Carrying amounts by class',
+      'Reconciliation of movements',
+      'Research and development expenses'
+    ]
+  },
+  'MFRS 140': {
+    section: 'MFRS 140',
+    title: 'Investment Property',
+    description: 'Property held for rental income or capital appreciation (or both) rather than owner-occupation',
+    accountTypes: ['Asset', 'Revenue', 'Expense'],
+    kpmgGuidance: 'Choose either fair value model (changes to P&L) or cost model (similar to PPE)',
+    disclosureRequired: true,
+    disclosureNotes: [
+      'Measurement model adopted',
+      'Fair value and valuation methods',
+      'Amounts recognized in P&L',
+      'Contractual obligations and restrictions'
+    ]
+  }
+}
+
+export function getMFRSReferenceForAccount(accountCode: string, accountName: string, accountType: AccountType, transactionContext?: string): {
+  mfrsReference: string
+  reasoning: string
+  confidence: number
+  kpmgDisclosure?: string
+} {
+  const context = (transactionContext || '').toLowerCase()
+  const name = accountName.toLowerCase()
+  
+  if (accountType === 'Asset') {
+    if (name.includes('cash') || name.includes('bank')) {
+      return {
+        mfrsReference: 'MFRS 107',
+        reasoning: 'Cash and cash equivalents must be presented per MFRS 107, classified in operating, investing, or financing activities',
+        confidence: 95,
+        kpmgDisclosure: 'Disclose components of cash and cash equivalents and reconcile to statement of financial position'
+      }
+    }
+    
+    if (name.includes('receivable') || name.includes('debtor')) {
+      return {
+        mfrsReference: 'MFRS 109',
+        reasoning: 'Trade receivables are financial assets under MFRS 109, measured at amortized cost with expected credit loss (ECL) model applied',
+        confidence: 95,
+        kpmgDisclosure: 'Disclose credit risk management, aging analysis, and ECL calculation methodology'
+      }
+    }
+    
+    if (name.includes('inventory') || name.includes('stock')) {
+      return {
+        mfrsReference: 'MFRS 102',
+        reasoning: 'Inventories measured at lower of cost and net realizable value per MFRS 102',
+        confidence: 98,
+        kpmgDisclosure: 'Disclose inventory accounting policies, carrying amounts by category, and any write-downs'
+      }
+    }
+    
+    if (name.includes('property') || name.includes('plant') || name.includes('equipment') || name.includes('ppe')) {
+      return {
+        mfrsReference: 'MFRS 116',
+        reasoning: 'Property, plant and equipment recognized at cost less accumulated depreciation and impairment per MFRS 116',
+        confidence: 97,
+        kpmgDisclosure: 'Disclose depreciation methods, useful lives, gross carrying amounts, and accumulated depreciation'
+      }
+    }
+    
+    if (name.includes('right-of-use') || name.includes('rou') || context.includes('lease')) {
+      return {
+        mfrsReference: 'MFRS 117',
+        reasoning: 'Right-of-use assets recognized for leases under MFRS 117, measured at cost including initial lease liability',
+        confidence: 96,
+        kpmgDisclosure: 'Disclose ROU assets by class, lease terms, and maturity analysis of lease liabilities'
+      }
+    }
+    
+    if (name.includes('intangible') || name.includes('goodwill') || name.includes('patent') || name.includes('trademark')) {
+      return {
+        mfrsReference: 'MFRS 138',
+        reasoning: 'Intangible assets recognized when identifiable, controlled, and probable future economic benefits per MFRS 138',
+        confidence: 94,
+        kpmgDisclosure: 'Disclose whether finite or indefinite life, amortization methods, carrying amounts, and movements'
+      }
+    }
+    
+    if (name.includes('investment property')) {
+      return {
+        mfrsReference: 'MFRS 140',
+        reasoning: 'Investment property held for rental income or capital appreciation, measured at fair value or cost model per MFRS 140',
+        confidence: 97,
+        kpmgDisclosure: 'Disclose measurement model, fair value, valuation methods, and P&L amounts'
+      }
+    }
+    
+    if (name.includes('deferred tax') && accountType === 'Asset') {
+      return {
+        mfrsReference: 'MFRS 112',
+        reasoning: 'Deferred tax assets recognized for deductible temporary differences and unused tax losses per MFRS 112',
+        confidence: 96,
+        kpmgDisclosure: 'Disclose components of deferred tax, reconciliation of movements, and unutilized tax benefits'
+      }
+    }
+    
+    if (name.includes('contract asset')) {
+      return {
+        mfrsReference: 'MFRS 115',
+        reasoning: 'Contract assets represent entity\'s right to consideration for goods/services transferred per MFRS 115',
+        confidence: 95,
+        kpmgDisclosure: 'Disclose contract balances, changes during period, and performance obligations'
+      }
+    }
+  }
+  
+  if (accountType === 'Liability') {
+    if (name.includes('payable') || name.includes('creditor')) {
+      return {
+        mfrsReference: 'MFRS 109',
+        reasoning: 'Trade payables are financial liabilities under MFRS 109, typically measured at amortized cost',
+        confidence: 94,
+        kpmgDisclosure: 'Disclose terms and conditions, carrying amounts, and liquidity risk management'
+      }
+    }
+    
+    if (name.includes('loan') || name.includes('borrowing') || name.includes('debt')) {
+      return {
+        mfrsReference: 'MFRS 109',
+        reasoning: 'Borrowings are financial liabilities measured at amortized cost using effective interest method per MFRS 109',
+        confidence: 95,
+        kpmgDisclosure: 'Disclose terms, interest rates, maturity profile, and fair value'
+      }
+    }
+    
+    if (name.includes('lease liabilit')) {
+      return {
+        mfrsReference: 'MFRS 117',
+        reasoning: 'Lease liabilities measured at present value of lease payments under MFRS 117',
+        confidence: 97,
+        kpmgDisclosure: 'Disclose maturity analysis, undiscounted cash flows, and total cash outflow'
+      }
+    }
+    
+    if (name.includes('provision')) {
+      return {
+        mfrsReference: 'MFRS 137',
+        reasoning: 'Provisions recognized when present obligation from past event, probable outflow, and reliable estimate per MFRS 137',
+        confidence: 93,
+        kpmgDisclosure: 'Disclose nature, timing, carrying amounts, movements, and assumptions about future events'
+      }
+    }
+    
+    if (name.includes('deferred tax') && accountType === 'Liability') {
+      return {
+        mfrsReference: 'MFRS 112',
+        reasoning: 'Deferred tax liabilities recognized for taxable temporary differences per MFRS 112',
+        confidence: 96,
+        kpmgDisclosure: 'Disclose components, movements, effective tax rate reconciliation'
+      }
+    }
+    
+    if (name.includes('contract liabilit') || name.includes('deferred revenue')) {
+      return {
+        mfrsReference: 'MFRS 115',
+        reasoning: 'Contract liabilities represent obligation to transfer goods/services for advance consideration per MFRS 115',
+        confidence: 96,
+        kpmgDisclosure: 'Disclose contract balances, revenue recognized from opening balance, and remaining performance obligations'
+      }
+    }
+    
+    if (name.includes('employee benefit') || name.includes('pension') || name.includes('retirement')) {
+      return {
+        mfrsReference: 'MFRS 119',
+        reasoning: 'Employee benefit obligations recognized as services provided, with actuarial valuation for defined benefit plans per MFRS 119',
+        confidence: 94,
+        kpmgDisclosure: 'Disclose plan descriptions, amounts recognized, actuarial assumptions, and sensitivity analysis'
+      }
+    }
+  }
+  
+  if (accountType === 'Revenue') {
+    if (name.includes('revenue') || name.includes('sales') || name.includes('income')) {
+      return {
+        mfrsReference: 'MFRS 115',
+        reasoning: 'Revenue recognized when control transfers to customer using 5-step model per MFRS 115',
+        confidence: 97,
+        kpmgDisclosure: 'Disclose disaggregation of revenue, contract balances, performance obligations, and significant judgments'
+      }
+    }
+    
+    if (name.includes('interest income') || name.includes('finance income')) {
+      return {
+        mfrsReference: 'MFRS 109',
+        reasoning: 'Interest income recognized using effective interest method per MFRS 109',
+        confidence: 95,
+        kpmgDisclosure: 'Disclose calculation methodology and significant income components'
+      }
+    }
+    
+    if (name.includes('rental') && accountType === 'Revenue') {
+      return {
+        mfrsReference: 'MFRS 140',
+        reasoning: 'Rental income from investment property recognized on straight-line basis per MFRS 140',
+        confidence: 93,
+        kpmgDisclosure: 'Disclose rental income recognized and future minimum lease payments receivable'
+      }
+    }
+  }
+  
+  if (accountType === 'Expense') {
+    if (name.includes('cost of sales') || name.includes('cost of goods')) {
+      return {
+        mfrsReference: 'MFRS 102',
+        reasoning: 'Cost of sales includes inventory costs recognized as expense when sold per MFRS 102',
+        confidence: 95,
+        kpmgDisclosure: 'Disclose amount of inventories recognized as expense and write-downs'
+      }
+    }
+    
+    if (name.includes('depreciation')) {
+      return {
+        mfrsReference: 'MFRS 116',
+        reasoning: 'Depreciation expense systematically allocated over useful life per MFRS 116',
+        confidence: 97,
+        kpmgDisclosure: 'Disclose depreciation methods, useful lives, and total depreciation charge'
+      }
+    }
+    
+    if (name.includes('amortis') || name.includes('amortiz')) {
+      if (name.includes('intangible')) {
+        return {
+          mfrsReference: 'MFRS 138',
+          reasoning: 'Amortization of intangible assets with finite useful lives per MFRS 138',
+          confidence: 96,
+          kpmgDisclosure: 'Disclose amortization methods, useful lives, and total amortization charge'
+        }
+      }
+      return {
+        mfrsReference: 'MFRS 116 / MFRS 138',
+        reasoning: 'Amortization expense for intangible assets or depreciation for tangible assets',
+        confidence: 92
+      }
+    }
+    
+    if (name.includes('impairment')) {
+      return {
+        mfrsReference: 'MFRS 136',
+        reasoning: 'Impairment loss recognized when carrying amount exceeds recoverable amount per MFRS 136',
+        confidence: 96,
+        kpmgDisclosure: 'Disclose impairment losses, events leading to impairment, and key assumptions for recoverable amount'
+      }
+    }
+    
+    if (name.includes('finance cost') || name.includes('interest expense')) {
+      return {
+        mfrsReference: 'MFRS 109 / MFRS 123',
+        reasoning: 'Finance costs recognized using effective interest method per MFRS 109; capitalize for qualifying assets per MFRS 123',
+        confidence: 94,
+        kpmgDisclosure: 'Disclose total finance costs and amount capitalized if applicable'
+      }
+    }
+    
+    if (name.includes('tax') || name.includes('income tax')) {
+      return {
+        mfrsReference: 'MFRS 112',
+        reasoning: 'Income tax expense includes current and deferred tax per MFRS 112',
+        confidence: 97,
+        kpmgDisclosure: 'Disclose components of tax expense, effective tax rate reconciliation, and deferred tax movements'
+      }
+    }
+    
+    if (name.includes('employee') || name.includes('salary') || name.includes('wage') || name.includes('staff')) {
+      return {
+        mfrsReference: 'MFRS 119',
+        reasoning: 'Employee benefit expenses recognized as services consumed per MFRS 119',
+        confidence: 93,
+        kpmgDisclosure: 'Disclose total employee benefit expenses and key management compensation'
+      }
+    }
+  }
+  
+  if (accountType === 'Equity') {
+    if (name.includes('share capital') || name.includes('common stock')) {
+      return {
+        mfrsReference: 'MFRS 132',
+        reasoning: 'Share capital classified as equity when no contractual obligation to deliver cash per MFRS 132',
+        confidence: 97,
+        kpmgDisclosure: 'Disclose number of shares authorized, issued and fully paid, par value, and movements'
+      }
+    }
+    
+    if (name.includes('retained earnings') || name.includes('accumulated profit')) {
+      return {
+        mfrsReference: 'MFRS 101',
+        reasoning: 'Retained earnings represent accumulated profits available for distribution per MFRS 101',
+        confidence: 96,
+        kpmgDisclosure: 'Disclose movements including dividends declared and appropriations'
+      }
+    }
+    
+    if (name.includes('reserve')) {
+      return {
+        mfrsReference: 'MFRS 101',
+        reasoning: 'Reserves separately disclosed to show nature of equity components per MFRS 101',
+        confidence: 94,
+        kpmgDisclosure: 'Disclose nature, purpose, and movements in each reserve'
+      }
+    }
+  }
+  
+  return {
+    mfrsReference: 'MFRS 101',
+    reasoning: 'General presentation requirements apply per MFRS 101 for all financial statement items',
+    confidence: 75,
+    kpmgDisclosure: 'Disclose significant accounting policies and judgments'
+  }
+}

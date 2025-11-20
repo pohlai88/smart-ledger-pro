@@ -49,6 +49,10 @@ export interface JournalLine {
   debit: number
   credit: number
   description?: string
+  mfrsReference?: string
+  kpmgDisclosure?: string
+  confidence?: number
+  reasoning?: string
 }
 
 export interface AccountMapping {
@@ -74,6 +78,10 @@ export interface TransactionSuggestion {
     debit: number
     credit: number
     explanation: string
+    mfrsReference?: string
+    kpmgDisclosure?: string
+    confidence?: number
+    reasoning?: string
   }>
   reasoning: string
   confidence: number

@@ -41,7 +41,11 @@ export const JournalLineSchema = z.object({
   accountName: z.string().min(1),
   debit: z.number().min(0).finite(),
   credit: z.number().min(0).finite(),
-  description: z.string().max(200).optional()
+  description: z.string().max(200).optional(),
+  mfrsReference: z.string().optional(),
+  kpmgDisclosure: z.string().optional(),
+  confidence: z.number().min(0).max(100).optional(),
+  reasoning: z.string().optional()
 }).refine(
   (line) => {
     const hasDebit = line.debit > 0
@@ -88,7 +92,11 @@ export const AITransactionResponseSchema = z.object({
     accountName: z.string().min(1),
     debit: z.number().min(0).finite(),
     credit: z.number().min(0).finite(),
-    explanation: z.string().min(1).max(200)
+    explanation: z.string().min(1).max(200),
+    mfrsReference: z.string().optional(),
+    reasoning: z.string().optional(),
+    lineConfidence: z.number().min(0).max(100).optional(),
+    kpmgDisclosure: z.string().optional()
   }))
 })
 

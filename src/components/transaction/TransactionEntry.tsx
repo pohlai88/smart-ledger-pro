@@ -16,6 +16,7 @@ import { parseNaturalLanguageTransaction } from '@/lib/ai-service'
 import { validateJournalEntry, calculateBalance, formatCurrency, generateId } from '@/lib/accounting'
 import { JournalEntryList } from './JournalEntryList'
 import { DocumentImport } from './DocumentImport'
+import { JournalLineDetail } from './JournalLineDetail'
 
 interface TransactionEntryProps {
   accounts: Account[]
@@ -97,7 +98,11 @@ export function TransactionEntry({ accounts, entries, onAddEntry, onUpdateEntry,
         accountName: line.accountName,
         debit: line.debit,
         credit: line.credit,
-        description: line.explanation
+        description: line.explanation,
+        mfrsReference: line.mfrsReference,
+        kpmgDisclosure: line.kpmgDisclosure,
+        confidence: line.confidence,
+        reasoning: line.reasoning
       }))
 
       setLines(newLines)
@@ -108,7 +113,7 @@ export function TransactionEntry({ accounts, entries, onAddEntry, onUpdateEntry,
         suggestions[line.id] = [{
           accountId: line.accountId,
           reason: line.description || '',
-          confidence: suggestion.confidence
+          confidence: line.confidence || suggestion.confidence
         }]
       })
       setAccountSuggestions(suggestions)
@@ -345,13 +350,7 @@ export function TransactionEntry({ accounts, entries, onAddEntry, onUpdateEntry,
                               className="font-mono"
                             />
                           </div>
-                          {line.description && (
-                            <Alert className="py-2 px-3">
-                              <AlertDescription className="text-xs">
-                                <strong>Why:</strong> {line.description}
-                              </AlertDescription>
-                            </Alert>
-                          )}
+                          <JournalLineDetail line={line} />
                           <Button
                             variant="ghost"
                             size="sm"
@@ -428,13 +427,7 @@ export function TransactionEntry({ accounts, entries, onAddEntry, onUpdateEntry,
                               className="font-mono"
                             />
                           </div>
-                          {line.description && (
-                            <Alert className="py-2 px-3">
-                              <AlertDescription className="text-xs">
-                                <strong>Why:</strong> {line.description}
-                              </AlertDescription>
-                            </Alert>
-                          )}
+                          <JournalLineDetail line={line} />
                           <Button
                             variant="ghost"
                             size="sm"

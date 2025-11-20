@@ -3,6 +3,7 @@ import "@github/spark/spark"
 import type { Account, TransactionSuggestion, AccountMapping, AIAuditLog } from './types'
 import { calculateStringSimilarity, generateId } from './accounting'
 import { parseAIResponse, AITransactionResponseSchema } from './schemas'
+import { getMFRSReferenceForAccount } from './mfrs-references'
 
 export async function parseNaturalLanguageTransaction(
   description: string,
@@ -13,7 +14,7 @@ export async function parseNaturalLanguageTransaction(
     `${acc.code} - ${acc.name} (${acc.type})`
   ).join('\n')
   
-  const promptText = `You are an expert accountant. Parse this transaction description and create a double-entry journal entry.
+  const promptText = `You are an expert accountant with deep knowledge of MFRS (Malaysian Financial Reporting Standards) and KPMG best practices. Parse this transaction description and create a double-entry journal entry with comprehensive MFRS references.
 
 Transaction: "${description}"
 
@@ -30,27 +31,46 @@ Apply these accounting principles:
 - Revenue increase: Credit
 - Expenses increase: Debit
 
+For each account selected, provide:
+1. The MFRS section number that governs this account type
+2. Confidence level (0-100) based on how well the account matches the transaction
+3. Detailed reasoning citing the specific MFRS requirement
+4. KPMG disclosure guidance if applicable
+
 Return a JSON object with this structure:
 {
-  "reasoning": "Brief explanation of the transaction analysis",
+  "reasoning": "Brief explanation of the transaction analysis with MFRS context",
   "confidence": 85,
   "lines": [
     {
       "accountCode": "1010",
       "debit": 1000,
       "credit": 0,
-      "explanation": "Cash increases (Asset) → Debit"
+      "explanation": "Cash increases (Asset) → Debit",
+      "mfrsReference": "MFRS 107",
+      "reasoning": "Cash and cash equivalents per MFRS 107 - this represents an operating cash inflow",
+      "lineConfidence": 95,
+      "kpmgDisclosure": "Disclose components of cash and cash equivalents in notes"
     },
     {
       "accountCode": "4010",
       "debit": 0,
       "credit": 1000,
-      "explanation": "Revenue increases → Credit"
+      "explanation": "Revenue increases → Credit",
+      "mfrsReference": "MFRS 115",
+      "reasoning": "Revenue from contracts with customers per MFRS 115 - control has transferred to customer",
+      "lineConfidence": 92,
+      "kpmgDisclosure": "Disclose revenue recognition policy and disaggregation of revenue"
     }
   ]
 }
 
-Ensure debits equal credits. Use the exact account codes from the list above.`
+Important:
+- Ensure debits equal credits
+- Use exact account codes from the list above
+- Provide MFRS section numbers for each line
+- Include confidence levels and detailed reasoning
+- Cite KPMG disclosure requirements where material transactions are involved`
 
   const model = 'gpt-4o'
   
@@ -65,13 +85,29 @@ Ensure debits equal credits. Use the exact account codes from the list above.`
         throw new Error(`AI suggested invalid account code: ${line.accountCode}`)
       }
       
+      const mfrsData = getMFRSReferenceForAccount(
+        account.code,
+        account.name,
+        account.type,
+        description
+      )
+      
+      const lineMfrs = line.mfrsReference || mfrsData.mfrsReference
+      const lineReasoning = line.reasoning || mfrsData.reasoning
+      const lineConfidence = line.lineConfidence || mfrsData.confidence
+      const lineKpmg = line.kpmgDisclosure || mfrsData.kpmgDisclosure
+      
       return {
         accountId: account.id,
         accountCode: account.code,
         accountName: account.name,
         debit: line.debit || 0,
         credit: line.credit || 0,
-        explanation: line.explanation
+        explanation: line.explanation,
+        mfrsReference: lineMfrs,
+        reasoning: lineReasoning,
+        confidence: lineConfidence,
+        kpmgDisclosure: lineKpmg
       }
     })
     
