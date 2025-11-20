@@ -45,6 +45,8 @@ export function TransactionEntry({ accounts, entries, onAddEntry, onUpdateEntry,
   const [showEducation, setShowEducation] = useState(false)
   const [currentDraftId, setCurrentDraftId] = useState<string | null>(null)
   const [accountSuggestions, setAccountSuggestions] = useState<Record<string, AccountSuggestion[]>>({})
+  const [descriptionError, setDescriptionError] = useState<string>('')
+  const [dateError, setDateError] = useState<string>('')
 
   const balance = calculateBalance(lines)
   const errors = validateJournalEntry(lines)
@@ -76,14 +78,71 @@ export function TransactionEntry({ accounts, entries, onAddEntry, onUpdateEntry,
     }
   }, [lines, description, date, reference, balance.balanced, errors.length])
 
+  const validateDescription = (value: string): boolean => {
+    if (!value.trim()) {
+      setDescriptionError('Transaction description is required')
+      return false
+    }
+    
+    if (value.trim().length < 10) {
+      setDescriptionError('Please provide more details (at least 10 characters). Include: what happened, amount, and payment method (e.g., "Received $1,500 cash from customer for consulting services")')
+      return false
+    }
+    
+    setDescriptionError('')
+    return true
+  }
+
+  const validateDate = (value: string): boolean => {
+    if (!value) {
+      setDateError('Transaction date is required')
+      return false
+    }
+    
+    const selectedDate = new Date(value)
+    const today = new Date()
+    const oneYearAgo = new Date()
+    oneYearAgo.setFullYear(today.getFullYear() - 1)
+    const oneYearAhead = new Date()
+    oneYearAhead.setFullYear(today.getFullYear() + 1)
+    
+    if (isNaN(selectedDate.getTime())) {
+      setDateError('Invalid date format')
+      return false
+    }
+    
+    if (selectedDate < oneYearAgo) {
+      setDateError('Warning: Date is more than one year in the past')
+      return true
+    }
+    
+    if (selectedDate > oneYearAhead) {
+      setDateError('Warning: Date is more than one year in the future')
+      return true
+    }
+    
+    setDateError('')
+    return true
+  }
+
   const handleParseTransaction = async () => {
-    if (!description.trim()) {
-      toast.error('Please enter a transaction description')
+    const isDescValid = validateDescription(description)
+    const isDateValid = validateDate(date)
+    
+    if (!isDescValid) {
+      toast.error('Please provide a detailed transaction description')
+      return
+    }
+    
+    if (!isDateValid && dateError.includes('required')) {
+      toast.error('Please select a transaction date')
       return
     }
 
     if (accounts.length === 0) {
-      toast.error('Please add accounts first in the Chart of Accounts tab')
+      toast.error('Please add accounts first in the Chart of Accounts tab', {
+        description: 'Go to the "Chart of Accounts" tab to set up your accounts before recording transactions.'
+      })
       return
     }
 
@@ -120,7 +179,13 @@ export function TransactionEntry({ accounts, entries, onAddEntry, onUpdateEntry,
       
       toast.success(`AI identified accounts (${suggestion.confidence}% confidence)`)
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Failed to analyze transaction')
+      const errorMessage = error instanceof Error ? error.message : 'Failed to analyze transaction'
+      toast.error('AI Analysis Failed', {
+        description: errorMessage.includes('accounts') 
+          ? 'Make sure you have set up your Chart of Accounts first.'
+          : 'Please check your description and try again. Include specific amounts and account types (e.g., cash, bank, revenue).'
+      })
+      console.error('Transaction parsing error:', error)
     } finally {
       setIsProcessing(false)
     }
@@ -167,6 +232,8 @@ export function TransactionEntry({ accounts, entries, onAddEntry, onUpdateEntry,
     setReasoning('')
     setCurrentDraftId(null)
     setAccountSuggestions({})
+    setDescriptionError('')
+    setDateError('')
   }
 
   const getAccountsByType = (type: string) => {
@@ -213,25 +280,45 @@ export function TransactionEntry({ accounts, entries, onAddEntry, onUpdateEntry,
                 <strong>Double-Entry Bookkeeping:</strong> Every transaction affects at least two accounts. 
                 Assets & Expenses increase with Debits. Liabilities, Equity & Revenue increase with Credits.
                 Debits must always equal Credits to maintain balance. The AI will suggest accounts based on your transaction description.
+                <div className="mt-3 text-sm">
+                  <strong>Required Information:</strong>
+                  <ul className="list-disc list-inside mt-1 space-y-1">
+                    <li>What happened (transaction type: sale, payment, receipt, etc.)</li>
+                    <li>Amount involved (be specific with numbers)</li>
+                    <li>Payment method or account type (cash, bank, credit, etc.)</li>
+                  </ul>
+                </div>
               </AlertDescription>
             </Alert>
           )}
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="transaction-date">Date</Label>
+              <Label htmlFor="transaction-date" className="flex items-center gap-1">
+                Date <span className="text-destructive">*</span>
+              </Label>
               <Input
                 id="transaction-date"
                 type="date"
                 value={date}
-                onChange={(e) => setDate(e.target.value)}
+                onChange={(e) => {
+                  setDate(e.target.value)
+                  validateDate(e.target.value)
+                }}
+                onBlur={(e) => validateDate(e.target.value)}
+                className={dateError && dateError.includes('required') ? 'border-destructive' : ''}
               />
+              {dateError && (
+                <p className={`text-xs ${dateError.includes('Warning') ? 'text-yellow-600' : 'text-destructive'}`}>
+                  {dateError}
+                </p>
+              )}
             </div>
             <div className="space-y-2">
               <Label htmlFor="transaction-reference">Reference (Optional)</Label>
               <Input
                 id="transaction-reference"
-                placeholder="e.g., Invoice #123"
+                placeholder="e.g., Invoice #123, Check #456"
                 value={reference}
                 onChange={(e) => setReference(e.target.value)}
               />
@@ -239,27 +326,44 @@ export function TransactionEntry({ accounts, entries, onAddEntry, onUpdateEntry,
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="transaction-description">Transaction Description</Label>
+            <Label htmlFor="transaction-description" className="flex items-center gap-1">
+              Transaction Description <span className="text-destructive">*</span>
+            </Label>
             <Textarea
               id="transaction-description"
               data-tour="transaction-input"
-              placeholder="Describe your business transaction (e.g., 'Customer paid $1,500 cash for services', 'Paid $800 rent by check', 'Purchased equipment for $5,000 on credit')"
+              placeholder="Be specific: Include what happened, the amount, and payment method. Example: 'Received $1,500 cash payment from ABC Corp for consulting services rendered' or 'Paid $800 office rent for January by check #123'"
               value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              rows={3}
+              onChange={(e) => {
+                setDescription(e.target.value)
+                if (e.target.value.trim().length >= 10) {
+                  setDescriptionError('')
+                }
+              }}
+              onBlur={(e) => validateDescription(e.target.value)}
+              rows={4}
+              className={descriptionError ? 'border-destructive' : ''}
             />
+            {descriptionError && (
+              <p className="text-xs text-destructive">{descriptionError}</p>
+            )}
+            {description.trim().length > 0 && description.trim().length < 10 && (
+              <p className="text-xs text-muted-foreground">
+                {10 - description.trim().length} more characters needed
+              </p>
+            )}
           </div>
 
           <div className="flex gap-3">
             <Button
               onClick={handleParseTransaction}
-              disabled={isProcessing || !description.trim()}
+              disabled={isProcessing || !description.trim() || description.trim().length < 10}
               className="flex-1"
             >
               <Sparkle className="w-4 h-4 mr-2" />
               {isProcessing ? 'Analyzing Transaction...' : 'Identify Accounts with AI'}
             </Button>
-            <Button variant="outline" onClick={handleClear}>
+            <Button variant="outline" onClick={handleClear} disabled={isProcessing}>
               Clear
             </Button>
           </div>
@@ -290,11 +394,24 @@ export function TransactionEntry({ accounts, entries, onAddEntry, onUpdateEntry,
 
             {lines.length === 0 ? (
               <Card className="p-8 border-dashed">
-                <div className="text-center space-y-2">
+                <div className="text-center space-y-3">
                   <Lightbulb className="w-12 h-12 mx-auto text-muted-foreground" />
-                  <p className="text-sm text-muted-foreground">
-                    No journal lines yet. Describe your transaction above and use AI to identify the correct accounts.
-                  </p>
+                  <div>
+                    <p className="text-sm font-medium text-foreground mb-1">
+                      No journal lines yet
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Enter a detailed transaction description above and click "Identify Accounts with AI" to get started.
+                    </p>
+                  </div>
+                  <div className="bg-muted/50 rounded-lg p-3 mt-3 text-left">
+                    <p className="text-xs font-medium mb-1">💡 Quick Tips:</p>
+                    <ul className="text-xs text-muted-foreground space-y-1 list-disc list-inside">
+                      <li>Include the amount (e.g., "$1,500")</li>
+                      <li>Specify payment method (cash, check, bank transfer, credit)</li>
+                      <li>Describe what happened (sale, payment, purchase, etc.)</li>
+                    </ul>
+                  </div>
                 </div>
               </Card>
             ) : (
@@ -311,12 +428,14 @@ export function TransactionEntry({ accounts, entries, onAddEntry, onUpdateEntry,
                       <Card key={line.id} className="p-4 border-l-4 border-l-secondary">
                         <div className="space-y-3">
                           <div className="space-y-2">
-                            <Label className="text-xs">Account</Label>
+                            <Label className="text-xs flex items-center gap-1">
+                              Account <span className="text-destructive">*</span>
+                            </Label>
                             <Select
                               value={line.accountId}
                               onValueChange={(value) => handleUpdateLine(line.id, { accountId: value })}
                             >
-                              <SelectTrigger>
+                              <SelectTrigger className={!line.accountId ? 'border-yellow-500' : ''}>
                                 <SelectValue placeholder="Select account..." />
                               </SelectTrigger>
                               <SelectContent>
@@ -335,20 +454,29 @@ export function TransactionEntry({ accounts, entries, onAddEntry, onUpdateEntry,
                                 ))}
                               </SelectContent>
                             </Select>
+                            {!line.accountId && (
+                              <p className="text-xs text-yellow-600">Please select an account</p>
+                            )}
                           </div>
                           <div className="space-y-2">
-                            <Label className="text-xs">Debit Amount</Label>
+                            <Label className="text-xs flex items-center gap-1">
+                              Debit Amount <span className="text-destructive">*</span>
+                            </Label>
                             <Input
                               type="number"
                               step="0.01"
+                              min="0"
                               placeholder="0.00"
                               value={line.debit || ''}
                               onChange={(e) => handleUpdateLine(line.id, { 
                                 debit: parseFloat(e.target.value) || 0,
                                 credit: 0
                               })}
-                              className="font-mono"
+                              className={`font-mono ${line.debit === 0 ? 'border-yellow-500' : ''}`}
                             />
+                            {line.debit === 0 && (
+                              <p className="text-xs text-yellow-600">Enter an amount greater than 0</p>
+                            )}
                           </div>
                           <JournalLineDetail line={line} />
                           <Button
@@ -381,12 +509,14 @@ export function TransactionEntry({ accounts, entries, onAddEntry, onUpdateEntry,
                       <Card key={line.id} className="p-4 border-l-4 border-l-primary">
                         <div className="space-y-3">
                           <div className="space-y-2">
-                            <Label className="text-xs">Account</Label>
+                            <Label className="text-xs flex items-center gap-1">
+                              Account <span className="text-destructive">*</span>
+                            </Label>
                             <Select
                               value={line.accountId}
                               onValueChange={(value) => handleUpdateLine(line.id, { accountId: value })}
                             >
-                              <SelectTrigger>
+                              <SelectTrigger className={!line.accountId ? 'border-yellow-500' : ''}>
                                 <SelectValue placeholder="Select account..." />
                               </SelectTrigger>
                               <SelectContent>
@@ -412,20 +542,29 @@ export function TransactionEntry({ accounts, entries, onAddEntry, onUpdateEntry,
                                 ))}
                               </SelectContent>
                             </Select>
+                            {!line.accountId && (
+                              <p className="text-xs text-yellow-600">Please select an account</p>
+                            )}
                           </div>
                           <div className="space-y-2">
-                            <Label className="text-xs">Credit Amount</Label>
+                            <Label className="text-xs flex items-center gap-1">
+                              Credit Amount <span className="text-destructive">*</span>
+                            </Label>
                             <Input
                               type="number"
                               step="0.01"
+                              min="0"
                               placeholder="0.00"
                               value={line.credit || ''}
                               onChange={(e) => handleUpdateLine(line.id, { 
                                 credit: parseFloat(e.target.value) || 0,
                                 debit: 0
                               })}
-                              className="font-mono"
+                              className={`font-mono ${line.credit === 0 ? 'border-yellow-500' : ''}`}
                             />
+                            {line.credit === 0 && (
+                              <p className="text-xs text-yellow-600">Enter an amount greater than 0</p>
+                            )}
                           </div>
                           <JournalLineDetail line={line} />
                           <Button
@@ -481,9 +620,22 @@ export function TransactionEntry({ accounts, entries, onAddEntry, onUpdateEntry,
                   <Alert variant="destructive">
                     <Warning className="w-4 h-4" />
                     <AlertDescription>
+                      <strong className="block mb-2">Please fix the following issues:</strong>
                       <ul className="list-disc list-inside space-y-1">
                         {errors.map((error, i) => (
-                          <li key={i}>{error.message}</li>
+                          <li key={i} className="text-sm">
+                            {error.message}
+                            {error.field === 'balance' && (
+                              <span className="block ml-5 text-xs mt-1 text-muted-foreground">
+                                Tip: Make sure your debits equal your credits. Check if you've entered all amounts correctly.
+                              </span>
+                            )}
+                            {error.message.includes('Account is required') && (
+                              <span className="block ml-5 text-xs mt-1 text-muted-foreground">
+                                Tip: Select an account from the dropdown for each line.
+                              </span>
+                            )}
+                          </li>
                         ))}
                       </ul>
                     </AlertDescription>
