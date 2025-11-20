@@ -134,7 +134,7 @@ Sold services RM10,000 with 6% SST RM600. Total invoice RM10,600.
 Invoiced customer RM10,600 including 6% SST on services worth RM10,000
 ```
 
-### Journal Entry - At Invoice
+### Journal Entry - At Invoice (Output SST)
 | Account | Debit | Credit |
 |---------|-------|--------|
 | Trade Receivables | 10,600 | - |
@@ -147,8 +147,29 @@ Invoiced customer RM10,600 including 6% SST on services worth RM10,000
 | SST Payable | 600 | - |
 | Cash and Bank | - | 600 |
 
+### CRITICAL: SST on Purchases (Input Tax) - NOT RECOVERABLE IN MALAYSIA
+
+**Unlike GST, SST paid on purchases CANNOT be offset or recovered.**
+
+#### Scenario: Purchase with SST
+Company purchases office equipment RM5,000 with 10% SST RM500. Total paid RM5,500.
+
+#### Journal Entry - Purchase with SST
+| Account | Debit | Credit |
+|---------|-------|--------|
+| Office Equipment (Asset) | 5,500 | - |
+| Cash and Bank | - | 5,500 |
+
+**OR** if expensed immediately:
+| Account | Debit | Credit |
+|---------|-------|--------|
+| Office Supplies Expense | 5,500 | - |
+| Cash and Bank | - | 5,500 |
+
+**REASONING**: SST paid on purchases becomes PART OF THE COST per MFRS 116 para 16(b) and MFRS 102 para 11. Do NOT create "SST Receivable" or attempt to offset against SST Payable. Malaysian SST is a single-stage tax - no input tax credit mechanism exists.
+
 ### MFRS References
-**SST Payable:**
+**SST Payable (Output Tax):**
 - **MFRS 137 para 14**: Liability recognized when present obligation exists, probable outflow, and reliable estimate
 - **MFRS Framework para 4.46**: Liability is present obligation to transfer economic resource
 - **Reasoning**: SST collected from customer creates statutory obligation to remit to Royal Malaysian Customs. Liability extinguished when payment made.
@@ -157,11 +178,32 @@ Invoiced customer RM10,600 including 6% SST on services worth RM10,000
 - **MFRS 115 para 47-48**: Transaction price excludes amounts collected on behalf of third parties (taxes)
 - **Reasoning**: SST is NOT revenue of the entity - it's collected as agent for government. Recognize at net amount.
 
+**SST on Purchases (Input Tax):**
+- **MFRS 116 para 16(b)**: Cost of PPE includes "import duties and non-refundable purchase taxes"
+- **MFRS 102 para 11**: Cost of inventories includes "purchase price...and other costs...less...purchase discounts, rebates and other similar items"
+- **Royal Malaysian Customs SST Act 2018**: SST is a single-stage consumption tax. No input tax credit mechanism (unlike GST). SST paid is FINAL COST.
+- **Reasoning**: Since SST paid CANNOT be recovered or offset, it forms part of asset/expense cost per MFRS principles. This differs fundamentally from previous GST system where input tax was recoverable.
+
 ### KPMG Disclosure Guidance
+**For Output SST (Sales):**
 - Disclose revenue net of SST per MFRS 115 para 47-48
 - Show SST payable separately in current liabilities
 - Disclose accounting policy for taxes collected on behalf of third parties
 - If material balances exist, disclose payment terms and any provisions for disputes
+
+**For Input SST (Purchases):**
+- Disclose accounting policy: "SST paid on purchases is included in the cost of assets or expenses as it is non-recoverable per Malaysian SST legislation"
+- For material purchases, consider noting SST impact on cost of inventories/PPE in accounting policy note
+- No separate asset or receivable should be shown for SST paid
+
+### Key Differences: SST vs GST (Historical)
+| Aspect | SST (Current) | GST (Historical - Abolished) |
+|--------|---------------|------------------------------|
+| **Input Tax Recovery** | ❌ NOT recoverable | ✅ Recoverable via offset |
+| **Accounting Treatment** | Part of asset/expense cost | Separate "Input Tax Receivable" |
+| **Tax Type** | Single-stage consumption tax | Multi-stage value-added tax |
+| **Rates** | 10% (goods), 6% (services) | 6% standard rate |
+| **MFRS Impact** | Include in cost (MFRS 116, 102) | Net presentation possible |
 
 ---
 

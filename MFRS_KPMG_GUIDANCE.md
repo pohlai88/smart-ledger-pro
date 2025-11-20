@@ -48,6 +48,24 @@ The AI understands Malaysian-specific scenarios including:
 - **Variable consideration** - discounts, rebates, incentives
 - **Significant financing component** - payment terms > 12 months
 
+### SST (Sales and Service Tax) - Malaysian Specific
+- **Output SST on Sales/Services**: 
+  - Collected from customers = Liability (SST Payable)
+  - NOT part of revenue per MFRS 115 para 47-48
+  - Dr: Trade Receivables (gross amount), Cr: Revenue (net), Cr: SST Payable
+  
+- **Input SST on Purchases - NOT RECOVERABLE**:
+  - ❌ CRITICAL: SST paid CANNOT be recovered or offset (unlike former GST)
+  - ✅ Include SST in cost of asset/expense per MFRS 116 para 16(b), MFRS 102 para 11
+  - Dr: Asset/Expense (including SST), Cr: Cash/Payables
+  - Royal Malaysian Customs SST Act 2018: Single-stage consumption tax, no input tax credit
+  - Example: Purchase equipment RM10,000 + 10% SST RM1,000 = Dr: Equipment RM11,000
+  
+- **Why SST is Different**:
+  - GST (abolished 2018): Multi-stage VAT, input tax recoverable via offset
+  - SST (current): Single-stage tax, input tax is FINAL COST
+  - MFRS treatment: Non-refundable purchase taxes become part of asset cost
+
 ### Financial Instruments (MFRS 9)
 - **Trade receivables** - amortized cost measurement
 - **Expected Credit Loss (ECL)** - mandatory simplified approach
@@ -56,7 +74,7 @@ The AI understands Malaysian-specific scenarios including:
 
 ### Common Malaysian Transactions
 - **EPF & SOCSO contributions** - employee benefit expenses
-- **SST (Sales & Service Tax)** - separate from revenue
+- **SST (Sales & Service Tax)** - CRITICAL: Output SST collected from customers = liability (separate from revenue per MFRS 115). Input SST paid on purchases = NOT RECOVERABLE, include in asset/expense cost per MFRS 116 para 16(b) and MFRS 102 para 11. Unlike former GST, Malaysian SST is single-stage with no input tax credit mechanism.
 - **Related party transactions** - MFRS 124 disclosures
 - **Rental deposits** - financial asset treatment
 

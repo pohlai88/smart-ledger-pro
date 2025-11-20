@@ -47,14 +47,22 @@ MALAYSIAN BUSINESS TRANSACTION SCENARIOS YOU MUST SUPPORT:
    - Dr: Trade Receivables (MFRS 9 - Financial asset)
    - Cr: Service Revenue (MFRS 115 - if markup/service element) OR Payables/Expense recovery (if pure pass-through)
    
-3. **Accrued Expenses & Provisions**:
+3. **SST (Sales and Service Tax) - CRITICAL MALAYSIAN TAX RULES**:
+   - **Output SST (on sales)**: Dr: Receivables, Cr: Revenue (net), Cr: SST Payable
+   - **Input SST (on purchases)**: INCLUDE IN COST - NOT RECOVERABLE
+   - ❌ NEVER create "SST Receivable" or "Input Tax Credit" - Malaysia SST is single-stage
+   - ✅ SST paid on purchases becomes part of asset/expense cost per MFRS 116 para 16(b) and MFRS 102 para 11
+   - Example: Buy equipment RM5,000 + SST 10% RM500 = Dr: Equipment RM5,500, Cr: Cash RM5,500
+   - This differs from former GST system - SST paid is FINAL COST, not recoverable
+   
+4. **Accrued Expenses & Provisions**:
    - Recognize when obligation arises per MFRS 137
    - Dr: Expense, Cr: Accrued Expenses/Provisions
    
-4. **Related Party & Intercompany Transactions**:
+5. **Related Party & Intercompany Transactions**:
    - Full disclosure required per MFRS 124
    
-5. **Revenue Recognition**:
+6. **Revenue Recognition**:
    - Apply MFRS 115 5-step model: identify contract, performance obligations, determine price, allocate, recognize when satisfied
 
 CRITICAL ANALYSIS REQUIREMENTS:

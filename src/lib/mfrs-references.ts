@@ -377,6 +377,15 @@ export function getMFRSReferenceForAccount(accountCode: string, accountName: str
   }
   
   if (accountType === 'Liability') {
+    if (name.includes('sst') || name.includes('sales tax') || name.includes('service tax')) {
+      return {
+        mfrsReference: 'MFRS 137 para 14, MFRS 115 para 47-48',
+        reasoning: 'SST collected from customers creates statutory obligation to remit to Royal Malaysian Customs per SST Act 2018. This is a liability per MFRS 137 para 14: present obligation exists from past event (sale to customer), probable outflow (payment to Customs), reliable estimate (SST rate × transaction value). CRITICAL: SST is NOT part of revenue per MFRS 115 para 47-48 - amounts collected on behalf of third parties (government) excluded from transaction price. Revenue recognized net of SST. Liability extinguished when remitted to Customs.',
+        confidence: 98,
+        kpmgDisclosure: 'Per KPMG Malaysia guidance: Disclose accounting policy for SST - "SST collected from customers is recognized as liability and excluded from revenue per MFRS 115 para 47-48." Show SST Payable separately in current liabilities. Disclose payment terms (typically monthly/bi-monthly to Royal Malaysian Customs). If material provisions exist for SST disputes/assessments, disclose per MFRS 137. Note: SST paid on purchases is NOT recoverable and forms part of cost - disclose this policy separately.'
+      }
+    }
+    
     if (name.includes('stamp duty payable') || name.includes('fee payable') || (name.includes('payable') && (context.includes('stamp') || context.includes('lhdn') || context.includes('government')))) {
       return {
         mfrsReference: 'MFRS 137 para 10-14, MFRS Framework para 4.46',
