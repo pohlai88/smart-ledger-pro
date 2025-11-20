@@ -1,4 +1,4 @@
-export { OnboardingTour } from './OnboardingTour'
-export type { TourStep } from './OnboardingTour'
+export { OnboardingWizard } from './OnboardingWizard'
+export type { WizardStep } from './OnboardingWizard'
 export { WelcomeDialog } from './WelcomeDialog'
-export { ledgerAITourSteps } from './tour-steps'
+export { ledgerAIWizardSteps } from './wizard-steps'

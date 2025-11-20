@@ -11,9 +11,9 @@ import { ChartOfAccounts } from '@/components/accounts/ChartOfAccounts'
 import { AccountMappingView } from '@/components/mapping/AccountMappingView'
 import { ReportsView } from '@/components/reports/ReportsView'
 import { assertInvariants } from '@/lib/ledger-invariants'
-import { OnboardingTour } from '@/components/onboarding/OnboardingTour'
+import { OnboardingWizard } from '@/components/onboarding/OnboardingWizard'
 import { WelcomeDialog } from '@/components/onboarding/WelcomeDialog'
-import { ledgerAITourSteps } from '@/components/onboarding/tour-steps'
+import { ledgerAIWizardSteps } from '@/components/onboarding/wizard-steps'
 
 function App() {
   const [accounts, setAccounts] = useKV<Account[]>('accounts', [])
@@ -23,7 +23,7 @@ function App() {
   const [hasCompletedTour, setHasCompletedTour] = useKV<boolean>('onboarding-completed', false)
   
   const [showWelcome, setShowWelcome] = useState(false)
-  const [isTourOpen, setIsTourOpen] = useState(false)
+  const [isWizardOpen, setIsWizardOpen] = useState(false)
   const [activeTab, setActiveTab] = useState('transactions')
 
   useEffect(() => {
@@ -59,20 +59,20 @@ function App() {
   }
 
   const handleTourComplete = () => {
-    setIsTourOpen(false)
+    setIsWizardOpen(false)
     setHasCompletedTour(true)
-    toast.success('Tour completed! You can replay it anytime from the "How to Use" button.')
+    toast.success('Wizard completed! You can replay it anytime from the "How to Use" button.')
   }
 
   const handleTourClose = () => {
-    setIsTourOpen(false)
+    setIsWizardOpen(false)
     setHasCompletedTour(true)
   }
 
   const handleStartTour = () => {
     setShowWelcome(false)
     setTimeout(() => {
-      setIsTourOpen(true)
+      setIsWizardOpen(true)
     }, 300)
   }
 
@@ -84,7 +84,7 @@ function App() {
   const handleRestartTour = () => {
     setActiveTab('transactions')
     setTimeout(() => {
-      setIsTourOpen(true)
+      setIsWizardOpen(true)
     }, 300)
   }
 
@@ -189,9 +189,9 @@ function App() {
         onSkip={handleSkipWelcome}
       />
 
-      <OnboardingTour
-        steps={ledgerAITourSteps}
-        isOpen={isTourOpen}
+      <OnboardingWizard
+        steps={ledgerAIWizardSteps}
+        isOpen={isWizardOpen}
         onClose={handleTourClose}
         onComplete={handleTourComplete}
       />
