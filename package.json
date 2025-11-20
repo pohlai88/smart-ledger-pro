@@ -1,8 +1,44 @@
 {
-    "name": "spark-template",
-    "private": true,
-    "version": "0.0.0",
+    "name": "smart-ledger-pro",
+    "private": false,
+    "version": "1.0.0",
     "type": "module",
+    "description": "A comprehensive AI-powered double-entry accounting system with MFRS & KPMG guidance, natural language transaction processing, and intelligent account management",
+    "author": "pohlai88",
+    "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/pohlai88/smart-ledger-pro.git"
+    },
+    "homepage": "https://github.com/pohlai88/smart-ledger-pro#readme",
+    "bugs": {
+        "url": "https://github.com/pohlai88/smart-ledger-pro/issues"
+    },
+    "keywords": [
+        "accounting",
+        "ledger",
+        "double-entry",
+        "bookkeeping",
+        "financial",
+        "ai",
+        "mfrs",
+        "kpmg",
+        "journal-entry",
+        "chart-of-accounts",
+        "ifrs",
+        "gaap",
+        "malaysia",
+        "accounting-software"
+    ],
+    "files": [
+        "dist/",
+        "index.html",
+        "README.md",
+        "LICENSE",
+        "SECURITY.md",
+        "MFRS_KPMG_GUIDANCE.md",
+        "SST_MALAYSIA_GUIDE.md"
+    ],
     "scripts": {
         "dev": "vite",
         "kill": "fuser -k 5000/tcp",
