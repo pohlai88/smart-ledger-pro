@@ -14,73 +14,103 @@ export async function parseNaturalLanguageTransaction(
     `${acc.code} - ${acc.name} (${acc.type})`
   ).join('\n')
   
-  const promptText = `You are a practical accountant who understands ALL types of business transactions. Parse this transaction and identify the appropriate accounts.
+  const promptText = `You are a Chartered Accountant with expertise in Malaysian Financial Reporting Standards (MFRS) and KPMG accounting guidelines. Parse this transaction and identify the appropriate accounts with proper technical references.
 
 Transaction: "${description}"
 
 Available accounts:
 ${accountsContext}
 
-Apply these basic accounting principles:
+MALAYSIAN ACCOUNTING FRAMEWORK CONTEXT:
+- Apply MFRS (aligned with IFRS) for all transaction analysis
+- Reference specific MFRS standards for each account treatment
+- Consider Malaysian regulatory environment (Companies Act 2016, LHDN requirements, Bursa Malaysia rules)
+- Apply substance-over-form principle from MFRS Framework
+- Follow KPMG Malaysia disclosure guidance
+
+FUNDAMENTAL ACCOUNTING EQUATION & DEBIT/CREDIT RULES:
+Assets = Liabilities + Equity
 - Assets increase: Debit | Assets decrease: Credit
 - Liabilities increase: Credit | Liabilities decrease: Debit
 - Equity increase: Credit | Equity decrease: Debit
-- Revenue increase: Credit
-- Expenses increase: Debit
+- Revenue (increases equity): Credit
+- Expenses (decreases equity): Debit
 
-CRITICAL INSTRUCTIONS - Maximum Flexibility:
-1. UNDERSTAND THE SUBSTANCE: Focus on what REALLY happened economically, not just the words used
-2. SUPPORT ALL SCENARIOS: This includes:
-   - Invoicing to collect government fees (e.g., "Unicorn SDB issued invoice to collect stamping fees paid to LHDN")
-   - Government fees, stamp duties, regulatory charges
-   - Reimbursements, accruals, deferrals
-   - Inter-company transactions, related party transactions
-   - Any other legitimate business transaction
-3. BE PRACTICAL: If the perfect account doesn't exist, choose the closest reasonable alternative
-4. THINK CREATIVELY: Real businesses have diverse, complex transactions that may not fit textbook examples
-5. NEVER REJECT: If it's a real business transaction, find a way to record it properly
+MALAYSIAN BUSINESS TRANSACTION SCENARIOS YOU MUST SUPPORT:
+1. **Stamp Duty & Government Fees**:
+   - Paid to LHDN: Expense (debit) and Cash/Bank (credit)
+   - Reimbursement/Collection via Invoice: Receivable (debit) and Revenue OR Liability reduction (credit)
+   - Consider: Is this a service fee earned or pure reimbursement?
+   
+2. **Invoice for Reimbursement of Costs**:
+   - When company invoices client to recover government fees paid on client's behalf
+   - Dr: Trade Receivables (MFRS 9 - Financial asset)
+   - Cr: Service Revenue (MFRS 115 - if markup/service element) OR Payables/Expense recovery (if pure pass-through)
+   
+3. **Accrued Expenses & Provisions**:
+   - Recognize when obligation arises per MFRS 137
+   - Dr: Expense, Cr: Accrued Expenses/Provisions
+   
+4. **Related Party & Intercompany Transactions**:
+   - Full disclosure required per MFRS 124
+   
+5. **Revenue Recognition**:
+   - Apply MFRS 115 5-step model: identify contract, performance obligations, determine price, allocate, recognize when satisfied
 
-SPECIAL CASES:
-- For "issued invoice to collect X from Y": This is typically a RECEIVABLE (Asset, debit) and REVENUE or LIABILITY REDUCTION (credit)
-- For "paid X to Y": This is typically CASH decrease (Asset, credit) and EXPENSE increase (Expense, debit) or LIABILITY reduction (Liability, debit)
-- For "accrued X": This is typically EXPENSE (debit) and LIABILITY (credit)
-- For government fees being collected ON BEHALF of government: Consider if this is revenue or a pass-through liability
+CRITICAL ANALYSIS REQUIREMENTS:
+1. **Economic Substance**: Understand the TRUE economic reality, not just legal form
+2. **MFRS Compliance**: Every line must reference the applicable MFRS standard with reasoning
+3. **KPMG Disclosure Guidance**: Include disclosure requirements per KPMG Malaysia guidance
+4. **Malaysian Context**: Understand local business practices (EPF, SOCSO, LHDN, stamp duties, etc.)
+5. **Flexibility with Integrity**: Find appropriate accounts even for unusual transactions, but maintain accounting principles
+
+EXAMPLE - Invoice for Stamp Duty Collection:
+If "Unicorn Sdn Bhd issued invoice RM150 to collect stamping fees paid to LHDN":
+- Economic substance: Company paid stamp duty on behalf of client, now recovering the cost
+- Treatment depends on business model:
+  * If pure reimbursement: Dr Receivables, Cr Expense recovery (net presentation)
+  * If service fee with markup: Dr Receivables, Cr Service revenue (MFRS 115 - service provided)
+  * If advance payment before incurring: Dr Receivables, Cr Liability (unearned revenue)
 
 Return a JSON object with this EXACT structure (all fields are mandatory):
 {
-  "reasoning": "Clear explanation of what happened economically and why these accounts make sense for this specific transaction",
+  "reasoning": "Comprehensive explanation covering: (1) Economic substance of transaction, (2) Applicable MFRS standards, (3) Why these specific accounts are appropriate, (4) Any Malaysian regulatory considerations",
   "confidence": 85,
   "lines": [
     {
-      "accountCode": "1010",
-      "accountName": "Cash",
-      "debit": 1000,
+      "accountCode": "1220",
+      "accountName": "Trade Receivables",
+      "debit": 150,
       "credit": 0,
-      "explanation": "Brief explanation of why this account and side",
-      "mfrsReference": "MFRS 107",
-      "reasoning": "Detailed reasoning for this specific line",
+      "explanation": "Recognition of receivable from customer",
+      "mfrsReference": "MFRS 9 para 5.1.1",
+      "kpmgDisclosure": "Disclose credit risk, aging analysis, and ECL methodology per KPMG guidance",
+      "reasoning": "Trade receivables are financial assets measured at amortized cost. Expected credit losses must be assessed per MFRS 9 ECL model. This represents a contractual right to receive cash.",
       "lineConfidence": 95
     },
     {
-      "accountCode": "4010",
-      "accountName": "Service Revenue",
+      "accountCode": "4200",
+      "accountName": "Revenue from Services",
       "debit": 0,
-      "credit": 1000,
-      "explanation": "Brief explanation of why this account and side",
-      "mfrsReference": "MFRS 115",
-      "reasoning": "Detailed reasoning for this specific line",
+      "credit": 150,
+      "explanation": "Service fee for handling stamp duty filing",
+      "mfrsReference": "MFRS 115 para 31",
+      "kpmgDisclosure": "Disclose nature of services, timing of recognition, and significant judgments",
+      "reasoning": "Revenue recognized when performance obligation satisfied (service provided). Per MFRS 115, control transfers when client receives benefit of stamp duty processing service. If pure reimbursement with no markup, consider netted presentation instead.",
       "lineConfidence": 92
     }
   ]
 }
 
-MANDATORY RULES:
-- Ensure debits EXACTLY equal credits (this is non-negotiable)
-- Use ONLY account codes from the list above
-- Include BOTH accountCode AND accountName for each line (copy the exact name from the account list)
-- Be practical and flexible - find the best available accounts
-- MFRS references should be your best judgment based on the transaction type
-- ALL fields shown in the example structure must be present in your response`
+MANDATORY REQUIREMENTS:
+- Debits MUST EXACTLY equal credits (fundamental accounting equation)
+- Use ONLY account codes from the provided list
+- Include BOTH accountCode AND accountName (exact match from list)
+- Provide specific MFRS standard references with paragraph numbers where possible
+- Include KPMG disclosure guidance for material items
+- Reasoning must reference specific MFRS principles
+- Consider Malaysian business and regulatory context
+- ALL fields in the example structure must be present`
 
   const model = 'gpt-4o'
   

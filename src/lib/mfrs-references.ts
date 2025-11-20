@@ -14,15 +14,16 @@ export const mfrsReferenceLibrary: Record<string, MFRSReference> = {
   'MFRS 101': {
     section: 'MFRS 101',
     title: 'Presentation of Financial Statements',
-    description: 'Overall requirements for presentation of financial statements, going concern, and accrual basis of accounting',
+    description: 'Overall requirements for presentation of financial statements, going concern assessment, accrual basis of accounting, materiality, aggregation, offsetting, and comparative information. Requires complete set: Statement of Financial Position, Statement of Profit or Loss and OCI, Statement of Changes in Equity, Statement of Cash Flows, and Notes',
     accountTypes: ['Asset', 'Liability', 'Equity', 'Revenue', 'Expense'],
-    kpmgGuidance: 'Ensure consistent presentation and classification of items in financial statements',
+    kpmgGuidance: 'Ensure consistent presentation and classification year-on-year unless MFRS change requires reclassification. Malaysian specific considerations: (1) Companies Act 2016 requires directors\' report accompanying financial statements, (2) Bursa Malaysia listing requirements for listed entities, (3) SSM filing requirements, (4) Consider presenting expenses by function (cost of sales, admin, distribution) which is common in Malaysia vs. by nature. CRITICAL: Present fairly and comply with all applicable MFRS; cannot offset assets/liabilities or income/expenses unless required/permitted by MFRS',
     disclosureRequired: true,
     disclosureNotes: [
-      'Statement of compliance with MFRS',
-      'Basis of measurement and accounting policies applied',
-      'Key sources of estimation uncertainty',
-      'Capital management disclosures'
+      'Explicit statement of compliance with MFRS',
+      'Basis of measurement (historical cost, fair value, etc.) and accounting policies applied',
+      'Key sources of estimation uncertainty and judgments with significant effect',
+      'Capital management disclosures: objectives, policies, processes',
+      'For Malaysian entities: Directors\' declaration per Companies Act 2016, going concern basis considering Malaysian economic conditions'
     ]
   },
   'MFRS 102': {
@@ -68,15 +69,18 @@ export const mfrsReferenceLibrary: Record<string, MFRSReference> = {
   'MFRS 109': {
     section: 'MFRS 109',
     title: 'Financial Instruments',
-    description: 'Recognition, measurement, and disclosure of financial instruments including expected credit losses',
+    description: 'Recognition, measurement, and disclosure of financial instruments including expected credit losses. Classification based on business model and contractual cash flow characteristics (SPPI test)',
     accountTypes: ['Asset', 'Liability', 'Expense', 'Revenue'],
-    kpmgGuidance: 'Classify financial assets as amortized cost, FVOCI, or FVTPL based on business model and cash flow characteristics',
+    kpmgGuidance: 'Classify financial assets as: (1) Amortized cost - hold to collect, SPPI test passed, (2) FVOCI - hold to collect and sell, SPPI passed, (3) FVTPL - all others or fair value option elected. CRITICAL for Malaysian entities: ECL model is MANDATORY for all financial assets at amortized cost and FVOCI. Simplified approach for trade receivables: recognize lifetime ECL immediately using provision matrix based on historical loss rates adjusted for forward-looking factors (e.g., economic downturn, industry-specific risks). For Malaysian SMEs: Bank Negara Malaysia guidelines may apply for financial institutions.',
     disclosureRequired: true,
     disclosureNotes: [
-      'Basis of classification and measurement',
-      'Credit risk management and expected credit losses',
-      'Fair value disclosures',
-      'Hedging activities and risk management'
+      'Basis of classification and measurement by category (amortized cost, FVOCI, FVTPL)',
+      'Credit risk management policies and procedures',
+      'Expected credit loss (ECL) methodology: inputs, assumptions, estimation techniques',
+      'Quantitative aging analysis and loss allowance movements (by stage if using general approach)',
+      'Fair value disclosures: techniques, inputs (Level 1/2/3), sensitivity analysis',
+      'Hedging activities and risk management objectives',
+      'For Malaysian entities: Consider SSM and Bursa Malaysia additional requirements if applicable'
     ]
   },
   'MFRS 110': {
@@ -110,16 +114,17 @@ export const mfrsReferenceLibrary: Record<string, MFRSReference> = {
   'MFRS 115': {
     section: 'MFRS 115',
     title: 'Revenue from Contracts with Customers',
-    description: '5-step model for revenue recognition: identify contract, performance obligations, determine price, allocate price, recognize revenue',
+    description: '5-step model for revenue recognition: identify contract, performance obligations, determine price, allocate price, recognize revenue when (or as) performance obligations satisfied',
     accountTypes: ['Revenue', 'Asset', 'Liability'],
-    kpmgGuidance: 'Recognize revenue when (or as) performance obligations are satisfied by transferring promised goods or services',
+    kpmgGuidance: 'Recognize revenue when control transfers to customer. Key Malaysian considerations: (1) Determine if entity is principal or agent (common in service/intermediary businesses), (2) For reimbursement scenarios (e.g., invoicing to recover stamp duties), assess if service element exists justifying gross revenue vs. net presentation, (3) Variable consideration (discounts, rebates) must be estimated using expected value or most likely amount method, (4) Significant financing component if payment terms exceed 12 months',
     disclosureRequired: true,
     disclosureNotes: [
-      'Disaggregation of revenue',
-      'Contract balances (receivables, contract assets, contract liabilities)',
-      'Performance obligations',
-      'Significant judgments',
-      'Assets recognized from costs to obtain or fulfill contracts'
+      'Disaggregation of revenue by major product/service lines, geographical markets, timing of transfer',
+      'Contract balances: opening and closing balances of receivables, contract assets, contract liabilities',
+      'Performance obligations: nature, typical payment terms, when satisfied (point in time vs. over time)',
+      'Significant judgments: determining performance obligations, transaction price, variable consideration',
+      'Assets recognized from costs to obtain or fulfill contracts',
+      'For Malaysian entities: Consider Bursa Malaysia additional disclosure requirements if listed'
     ]
   },
   'MFRS 116': {
@@ -300,10 +305,10 @@ export function getMFRSReferenceForAccount(accountCode: string, accountName: str
     
     if (name.includes('receivable') || name.includes('debtor') || name.includes('amount due') || name.includes('trade debtors')) {
       return {
-        mfrsReference: 'MFRS 109',
-        reasoning: 'Trade receivables are financial assets under MFRS 109, measured at amortized cost with expected credit loss (ECL) model applied',
-        confidence: 95,
-        kpmgDisclosure: 'Disclose credit risk management, aging analysis, and ECL calculation methodology'
+        mfrsReference: 'MFRS 9 para 5.1.1, MFRS 9 para 5.5.1-5.5.20 (ECL)',
+        reasoning: 'Trade receivables are financial assets under MFRS 9 para 5.1.1, measured at amortized cost when: (1) held within business model whose objective is to hold to collect contractual cash flows, AND (2) contractual terms give rise to cash flows that are solely payments of principal and interest (SPPI test). MANDATORY: Apply expected credit loss (ECL) model per MFRS 9 para 5.5.1-5.5.20. For trade receivables without significant financing component, simplified approach applies: recognize lifetime ECL at initial recognition. ECL = probability-weighted estimate of credit losses (present value of cash shortfalls) considering reasonable and supportable information about past, current, and forecast economic conditions.',
+        confidence: 98,
+        kpmgDisclosure: 'Per KPMG Malaysia guidance: CRITICAL disclosures per MFRS 7 and MFRS 9: (1) Credit risk management strategy and how credit risk is monitored, (2) Quantitative aging analysis of receivables, (3) ECL calculation methodology (individual vs. collective, provision matrix approach, historical loss rates, forward-looking adjustments), (4) Movements in loss allowance (opening, additions, write-offs, recoveries, closing), (5) Write-off policy, (6) Significant increase in credit risk indicators (e.g., 30 days past due), (7) Concentration of credit risk by industry/geography/customer. For related party receivables, separate disclosure required per MFRS 124. Consider disclosure of payment terms, security held (if any), and impaired receivables.'
       }
     }
     
@@ -374,10 +379,10 @@ export function getMFRSReferenceForAccount(accountCode: string, accountName: str
   if (accountType === 'Liability') {
     if (name.includes('stamp duty payable') || name.includes('fee payable') || (name.includes('payable') && (context.includes('stamp') || context.includes('lhdn') || context.includes('government')))) {
       return {
-        mfrsReference: 'MFRS 137',
-        reasoning: 'Accrued government fees and stamp duties recognized as liability when obligation arises per MFRS 137',
-        confidence: 91,
-        kpmgDisclosure: 'Disclose nature of statutory obligations and amounts payable to authorities'
+        mfrsReference: 'MFRS 137 para 10-14, MFRS Framework para 4.46',
+        reasoning: 'Accrued government fees and stamp duties recognized as liability when ALL three criteria met per MFRS 137 para 14: (1) Present obligation (legal or constructive) exists from past event, (2) Probable outflow of resources embodying economic benefits to settle, (3) Reliable estimate can be made. Stamp duty liability arises when triggering event occurs (e.g., document execution) creating legal obligation to pay LHDN. Per MFRS Framework para 4.46, liability exists when entity has present obligation to transfer economic resource as result of past event. Measurement at best estimate of expenditure required per MFRS 137 para 36. If stamp duty already paid and now being recovered, NOT a liability - use receivable/revenue treatment instead.',
+        confidence: 95,
+        kpmgDisclosure: 'Per KPMG Malaysia guidance: Disclose nature of statutory obligations, carrying amount of accrued government fees, timing of expected settlement, and major assumptions if estimates involved. If material, disclose separately from trade payables per MFRS 101 para 54(k). Consider disclosure of: (1) nature of government/regulatory fees (stamp duty, licenses, permits), (2) basis of accrual, (3) payment terms, (4) movements during period. For contingent stamp duty liabilities (disputes with LHDN), apply MFRS 137 contingent liability disclosure requirements.'
       }
     }
     
@@ -446,12 +451,12 @@ export function getMFRSReferenceForAccount(accountCode: string, accountName: str
   }
   
   if (accountType === 'Revenue') {
-    if (name.includes('service fee') || name.includes('processing fee') || name.includes('handling fee') || name.includes('collection fee') || name.includes('stamping') || context.includes('fee') || context.includes('collect')) {
+    if (name.includes('service fee') || name.includes('processing fee') || name.includes('handling fee') || name.includes('collection fee') || name.includes('stamping') || context.includes('fee') || context.includes('collect') || context.includes('invoice') || context.includes('reimburs')) {
       return {
-        mfrsReference: 'MFRS 115',
-        reasoning: 'Service and collection fees recognized as revenue when services provided or when control transfers per MFRS 115',
-        confidence: 94,
-        kpmgDisclosure: 'Disclose nature of services, timing of revenue recognition, and fee structure'
+        mfrsReference: 'MFRS 115 para 31-38, MFRS 115 para B34',
+        reasoning: 'Service fees recognized as revenue when (or as) performance obligation satisfied by transferring promised service to customer per MFRS 115 para 31. For reimbursement/collection scenarios, determine if entity is principal or agent (MFRS 115 para B34-B38): (1) If entity controls service before transfer to customer AND adds distinct value (e.g., processing, facilitation) → Principal → Recognize gross revenue. (2) If entity merely arranges for another party to provide service WITHOUT controlling it → Agent → Recognize net fee/commission only. For stamp duty collection with service element, typically principal treatment applies if entity provides facilitation service with markup.',
+        confidence: 93,
+        kpmgDisclosure: 'Per KPMG Malaysia guidance: Disclose revenue recognition policy including (1) nature of services and performance obligations, (2) timing of satisfaction (point in time vs. over time), (3) significant payment terms, (4) principal vs. agent considerations if applicable, (5) disaggregation of revenue by major service lines. For reimbursement revenues, disclose gross vs. net presentation policy and amounts per MFRS 115 para 110-129. Material judgments regarding principal vs. agent determination require specific disclosure.'
       }
     }
     
@@ -486,19 +491,19 @@ export function getMFRSReferenceForAccount(accountCode: string, accountName: str
   if (accountType === 'Expense') {
     if (name.includes('stamp') || name.includes('stamping') || context.includes('stamp')) {
       return {
-        mfrsReference: 'MFRS 101',
-        reasoning: 'Stamp duty and government fees are administrative expenses recognized when incurred per MFRS 101',
-        confidence: 93,
-        kpmgDisclosure: 'Disclose significant administrative and regulatory expenses'
+        mfrsReference: 'MFRS 101 para 99, MFRS Framework para 4.49',
+        reasoning: 'Stamp duty represents a consumption of economic benefits (cash outflow) to government authorities. Recognized as expense when incurred per MFRS 101 para 99 (expenses recognized when decrease in future economic benefits related to decrease in asset occurs). Per MFRS Framework para 4.49, expenses encompass losses as well as expenses arising in ordinary course of business. Stamp duty is typically non-recoverable and relates to specific transaction or document registration.',
+        confidence: 96,
+        kpmgDisclosure: 'Per KPMG Malaysia guidance: Disclose stamp duties and government fees separately if material (MFRS 101 para 97-98 requires separate line items for material amounts). Consider classification as administrative expense. Include in nature of expense analysis per MFRS 101 para 99-105. For significant transactions (e.g., property acquisitions), disclose stamp duty as part of acquisition costs in notes to financial statements.'
       }
     }
     
     if (name.includes('lhdn') || name.includes('government fee') || name.includes('regulatory') || name.includes('license')) {
       return {
-        mfrsReference: 'MFRS 101',
-        reasoning: 'Government and regulatory fees recognized as expense when incurred per MFRS 101',
-        confidence: 92,
-        kpmgDisclosure: 'Disclose material government fees and regulatory compliance costs'
+        mfrsReference: 'MFRS 101 para 97-99, MFRS Framework para 4.49',
+        reasoning: 'Government and regulatory fees (including LHDN charges, licenses, permits) recognized as expense when: (1) obligation to pay arises from past event, (2) economic benefits flow from entity, (3) amount can be measured reliably. Per MFRS 101 para 99, expense recognized when item results in decrease in future economic benefits through decrease in asset or increase in liability. These are typically operating expenses of administrative nature.',
+        confidence: 94,
+        kpmgDisclosure: 'Per KPMG Malaysia guidance: Separately disclose material government fees and regulatory compliance costs (MFRS 101 para 97). Include analysis by nature (government fees, licenses, statutory compliance) in notes. Consider disclosure of contingent liabilities if regulatory matters pending. For entities in regulated industries (banking, insurance, capital markets), enhanced disclosure recommended for regulatory cost trends and compliance obligations.'
       }
     }
     

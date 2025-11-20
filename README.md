@@ -9,6 +9,8 @@
 
 Ledger AI is a modern, AI-powered double-entry accounting system that makes financial record-keeping accessible, accurate, and educational. Built with production-grade validation, comprehensive audit trails, and intelligent automation, it serves as both a learning platform and a professional accounting tool.
 
+**🆕 NOW WITH AUTHORITATIVE MFRS & KPMG GUIDANCE:** Every AI-generated transaction includes specific Malaysian Financial Reporting Standards (MFRS) references with paragraph citations, KPMG Malaysia disclosure guidance, detailed reasoning based on accounting principles, and confidence scoring. Perfect for Malaysian businesses and accounting professionals who need standards-compliant record-keeping.
+
 **New users are automatically greeted with an interactive guided tour** that highlights key features with spotlight effects and step-by-step instructions. The tour can be replayed anytime using the "How to Use" button in the header.
 
 ## ✨ Key Features
@@ -29,23 +31,35 @@ Ledger AI is a modern, AI-powered double-entry accounting system that makes fina
 - **Import/Export**: Bulk import accounts via CSV/Excel and export for integration
 - **Real-time Validation**: Ensures account codes, types, and structures comply with chosen standard
 
-### 📝 Natural Language Transaction Entry
-Transform plain English descriptions into professional double-entry journal entries:
+### 📝 Natural Language Transaction Entry with MFRS & KPMG Guidance
+Transform plain English descriptions into professional double-entry journal entries **with authoritative accounting references**:
 
 ```
-"Paid $1000 rent with check 1234"
-→ Auto-generates:
-   DR: Rent Expense $1000
-   CR: Cash $1000
+"Unicorn Sdn Bhd issued invoice RM150 to collect stamping fees paid to LHDN"
+→ Auto-generates with full MFRS analysis:
+   DR: Trade Receivables RM150
+   CR: Service Revenue RM150
+   
+   ✓ MFRS 9 para 5.1.1 - Financial asset measured at amortized cost
+   ✓ MFRS 115 para 31 - Revenue recognized when performance obligation satisfied
+   ✓ KPMG Guidance: Disclose credit risk, aging analysis, ECL methodology
+   ✓ Confidence: 95%
 ```
 
 **Features:**
 - AI-powered transaction parsing using advanced LLM technology
+- **Specific MFRS standard references** with paragraph citations
+- **KPMG Malaysia disclosure guidance** for every transaction
+- **Detailed accounting reasoning** explaining why each account was chosen
+- **Malaysian business context** awareness (LHDN, stamp duties, EPF, SOCSO, etc.)
 - Intelligent account identification and matching
-- Automatic debit/credit entry generation
-- Educational explanations for each suggested entry
+- Automatic debit/credit entry generation with **confidence scoring**
+- Educational explanations showing economic substance analysis
 - Real-time balance validation (debits must equal credits)
 - Auto-save functionality when entries are balanced
+- **Professional-grade accounting compliance** built into every suggestion
+
+See [MFRS_KPMG_GUIDANCE.md](./MFRS_KPMG_GUIDANCE.md) for comprehensive documentation.
 
 ### 📄 Document Import with OCR
 Upload receipts, invoices, and bank statements to automatically extract transaction data:
@@ -98,13 +112,19 @@ Generate comprehensive financial reports:
 - **Mapping Reports**: Migration audit trails
 - **Export Options**: CSV, PDF formats for external use
 
-### 🎓 Educational Overlay
-Learn accounting principles while you work:
+### 🎓 Educational Overlay with Professional Standards
+Learn accounting principles while you work - now with authoritative references:
 
-- **Context-sensitive Explanations**: Hover over any entry to learn why
+- **MFRS Standards References**: Every transaction shows applicable Malaysian Financial Reporting Standards with specific paragraph citations
+- **KPMG Disclosure Guidance**: Professional-grade disclosure recommendations following KPMG Malaysia guidelines
+- **Economic Substance Analysis**: Understand the true business reality behind each transaction
+- **Context-sensitive Explanations**: Detailed reasoning showing how accounting principles apply
 - **Accounting Principles**: Clear explanations of debits, credits, and journal entry rules
-- **AI Reasoning**: Understand how the AI makes suggestions
-- **Learning Mode**: Optional detailed educational content
+- **AI Reasoning with Confidence**: Understand how the AI makes suggestions with transparency scoring
+- **Malaysian Business Context**: Specialized guidance for LHDN fees, stamp duties, EPF, SOCSO, SST, and local regulations
+- **Learning Mode**: Optional detailed educational content for students and professionals
+
+See [MFRS_KPMG_GUIDANCE.md](./MFRS_KPMG_GUIDANCE.md) for complete documentation of standards coverage.
 
 ### 🔒 Security & Audit
 Enterprise-grade security and compliance features:
@@ -402,6 +422,7 @@ See LICENSE file for details.
 
 ### Documentation
 - [PRD.md](./PRD.md) - Product requirements and design specifications
+- [MFRS_KPMG_GUIDANCE.md](./MFRS_KPMG_GUIDANCE.md) - **NEW:** Comprehensive guide to MFRS standards and KPMG disclosure guidance
 - [ONBOARDING_GUIDE.md](./ONBOARDING_GUIDE.md) - Detailed guide for the interactive tour system
 - [SECURITY.md](./SECURITY.md) - Security policies and practices
 - [CODE_AUDIT_HARDENING.md](./CODE_AUDIT_HARDENING.md) - Security audit details
