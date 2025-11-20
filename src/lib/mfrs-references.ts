@@ -372,6 +372,15 @@ export function getMFRSReferenceForAccount(accountCode: string, accountName: str
   }
   
   if (accountType === 'Liability') {
+    if (name.includes('stamp duty payable') || name.includes('fee payable') || (name.includes('payable') && (context.includes('stamp') || context.includes('lhdn') || context.includes('government')))) {
+      return {
+        mfrsReference: 'MFRS 137',
+        reasoning: 'Accrued government fees and stamp duties recognized as liability when obligation arises per MFRS 137',
+        confidence: 91,
+        kpmgDisclosure: 'Disclose nature of statutory obligations and amounts payable to authorities'
+      }
+    }
+    
     if (name.includes('payable') || name.includes('creditor')) {
       return {
         mfrsReference: 'MFRS 109',
@@ -437,6 +446,15 @@ export function getMFRSReferenceForAccount(accountCode: string, accountName: str
   }
   
   if (accountType === 'Revenue') {
+    if (name.includes('service fee') || name.includes('processing fee') || name.includes('handling fee') || context.includes('fee')) {
+      return {
+        mfrsReference: 'MFRS 115',
+        reasoning: 'Service and processing fees recognized as revenue when services provided per MFRS 115',
+        confidence: 94,
+        kpmgDisclosure: 'Disclose nature of services, timing of revenue recognition, and fee structure'
+      }
+    }
+    
     if (name.includes('revenue') || name.includes('sales') || name.includes('income')) {
       return {
         mfrsReference: 'MFRS 115',
@@ -466,6 +484,24 @@ export function getMFRSReferenceForAccount(accountCode: string, accountName: str
   }
   
   if (accountType === 'Expense') {
+    if (name.includes('stamp') || name.includes('stamping') || context.includes('stamp')) {
+      return {
+        mfrsReference: 'MFRS 101',
+        reasoning: 'Stamp duty and government fees are administrative expenses recognized when incurred per MFRS 101',
+        confidence: 93,
+        kpmgDisclosure: 'Disclose significant administrative and regulatory expenses'
+      }
+    }
+    
+    if (name.includes('lhdn') || name.includes('government fee') || name.includes('regulatory') || name.includes('license')) {
+      return {
+        mfrsReference: 'MFRS 101',
+        reasoning: 'Government and regulatory fees recognized as expense when incurred per MFRS 101',
+        confidence: 92,
+        kpmgDisclosure: 'Disclose material government fees and regulatory compliance costs'
+      }
+    }
+    
     if (name.includes('cost of sales') || name.includes('cost of goods')) {
       return {
         mfrsReference: 'MFRS 102',
@@ -533,6 +569,15 @@ export function getMFRSReferenceForAccount(accountCode: string, accountName: str
         reasoning: 'Employee benefit expenses recognized as services consumed per MFRS 119',
         confidence: 93,
         kpmgDisclosure: 'Disclose total employee benefit expenses and key management compensation'
+      }
+    }
+    
+    if (name.includes('professional') || name.includes('consulting') || name.includes('legal') || name.includes('accounting')) {
+      return {
+        mfrsReference: 'MFRS 101',
+        reasoning: 'Professional service fees recognized as expense when services received per MFRS 101',
+        confidence: 90,
+        kpmgDisclosure: 'Disclose material professional fees and related party services'
       }
     }
   }

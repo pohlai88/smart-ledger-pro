@@ -298,8 +298,8 @@ export function TransactionEntry({ accounts, entries, accountingPeriods = [], on
           <div className="flex flex-col items-center">
             <div className="w-full flex items-center justify-between mb-3">
               <div>
-                <CardTitle>Transaction Entry Assistant</CardTitle>
-                <CardDescription>Fill in the transaction details and we'll help identify the correct accounts</CardDescription>
+                <CardTitle>Flexible Transaction Entry</CardTitle>
+                <CardDescription>Describe any business transaction - government fees, invoices, purchases, and more</CardDescription>
               </div>
             </div>
             <Button
@@ -328,6 +328,9 @@ export function TransactionEntry({ accounts, entries, accountingPeriods = [], on
                     <li>Amount (how much money)</li>
                     <li>Payment method (how it was paid/received)</li>
                   </ul>
+                  <div className="mt-2 p-2 bg-background/50 rounded">
+                    <strong>💡 Flexible Entry:</strong> Don't worry if your transaction is unusual! The system supports all types of business transactions including government fees, stamp duties, invoice collections, and unique scenarios. Just describe what happened.
+                  </div>
                 </div>
               </AlertDescription>
             </Alert>
@@ -412,6 +415,17 @@ export function TransactionEntry({ accounts, entries, accountingPeriods = [], on
                     <SelectItem value="Withdrew">Withdrew</SelectItem>
                     <SelectItem value="Transferred">Transferred</SelectItem>
                     <SelectItem value="Invested">Invested</SelectItem>
+                    <SelectItem value="Paid government fee">Paid government fee</SelectItem>
+                    <SelectItem value="Paid stamp duty">Paid stamp duty</SelectItem>
+                    <SelectItem value="Paid tax">Paid tax</SelectItem>
+                    <SelectItem value="Issued invoice">Issued invoice</SelectItem>
+                    <SelectItem value="Collected fee">Collected fee</SelectItem>
+                    <SelectItem value="Charged">Charged</SelectItem>
+                    <SelectItem value="Accrued">Accrued</SelectItem>
+                    <SelectItem value="Refunded">Refunded</SelectItem>
+                    <SelectItem value="Reimbursed">Reimbursed</SelectItem>
+                    <SelectItem value="Borrowed">Borrowed</SelectItem>
+                    <SelectItem value="Repaid loan">Repaid loan</SelectItem>
                   </SelectContent>
                 </Select>
                 {transactionTypeError && (

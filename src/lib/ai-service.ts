@@ -14,32 +14,30 @@ export async function parseNaturalLanguageTransaction(
     `${acc.code} - ${acc.name} (${acc.type})`
   ).join('\n')
   
-  const promptText = `You are an expert accountant with deep knowledge of MFRS (Malaysian Financial Reporting Standards) and KPMG best practices. Parse this transaction description and create a double-entry journal entry with comprehensive MFRS references.
+  const promptText = `You are a practical accountant who helps create accurate double-entry journal entries. Parse this transaction and identify the appropriate accounts.
 
 Transaction: "${description}"
 
 Available accounts:
 ${accountsContext}
 
-Apply these accounting principles:
-- Assets increase: Debit
-- Assets decrease: Credit
-- Liabilities increase: Credit
-- Liabilities decrease: Debit
-- Equity increase: Credit
-- Equity decrease: Debit
+Apply these basic accounting principles:
+- Assets increase: Debit | Assets decrease: Credit
+- Liabilities increase: Credit | Liabilities decrease: Debit
+- Equity increase: Credit | Equity decrease: Debit
 - Revenue increase: Credit
 - Expenses increase: Debit
 
-For each account selected, provide:
-1. The MFRS section number that governs this account type
-2. Confidence level (0-100) based on how well the account matches the transaction
-3. Detailed reasoning citing the specific MFRS requirement
-4. KPMG disclosure guidance if applicable
+Be flexible and practical:
+- Focus on substance over form - understand what really happened economically
+- Support diverse transaction types including government fees, stamp duties, regulatory charges, and unique business scenarios
+- Don't reject transactions just because they're unusual - if it's a real business transaction, find the right accounts
+- For government fees (like LHDN stamping), taxes, or regulatory charges, use appropriate expense or liability accounts
+- Be creative with account selection when exact matches don't exist - pick the closest reasonable option
 
 Return a JSON object with this structure:
 {
-  "reasoning": "Brief explanation of the transaction analysis with MFRS context",
+  "reasoning": "Brief explanation of what happened in this transaction and why these accounts make sense",
   "confidence": 85,
   "lines": [
     {
@@ -48,9 +46,8 @@ Return a JSON object with this structure:
       "credit": 0,
       "explanation": "Cash increases (Asset) → Debit",
       "mfrsReference": "MFRS 107",
-      "reasoning": "Cash and cash equivalents per MFRS 107 - this represents an operating cash inflow",
-      "lineConfidence": 95,
-      "kpmgDisclosure": "Disclose components of cash and cash equivalents in notes"
+      "reasoning": "Cash received from transaction",
+      "lineConfidence": 95
     },
     {
       "accountCode": "4010",
@@ -58,19 +55,18 @@ Return a JSON object with this structure:
       "credit": 1000,
       "explanation": "Revenue increases → Credit",
       "mfrsReference": "MFRS 115",
-      "reasoning": "Revenue from contracts with customers per MFRS 115 - control has transferred to customer",
-      "lineConfidence": 92,
-      "kpmgDisclosure": "Disclose revenue recognition policy and disaggregation of revenue"
+      "reasoning": "Income earned from providing services/goods",
+      "lineConfidence": 92
     }
   ]
 }
 
-Important:
-- Ensure debits equal credits
+Important rules:
+- Ensure debits equal credits (this is mandatory)
 - Use exact account codes from the list above
-- Provide MFRS section numbers for each line
-- Include confidence levels and detailed reasoning
-- Cite KPMG disclosure requirements where material transactions are involved`
+- If the perfect account doesn't exist, use the closest reasonable alternative
+- Be practical - real businesses have diverse transactions that may not fit textbook examples
+- MFRS references are helpful but not required to be perfect - use your best judgment`
 
   const model = 'gpt-4o'
   
