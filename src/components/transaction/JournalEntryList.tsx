@@ -13,7 +13,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
-import { Trash, CheckCircle } from '@phosphor-icons/react'
+import { Trash, CheckCircle, Warning } from '@phosphor-icons/react'
 import type { Account, JournalEntry } from '@/lib/types'
 import { formatCurrency, formatDate } from '@/lib/accounting'
 
@@ -44,7 +44,7 @@ export function JournalEntryList({ entries, accounts, onDeleteEntry }: JournalEn
     <Card>
       <CardHeader>
         <CardTitle>Journal Entries</CardTitle>
-        <CardDescription>View and manage all posted transactions</CardDescription>
+        <CardDescription>Your saved transactions - entries are auto-saved when balanced</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {entries.map(entry => (
@@ -54,10 +54,22 @@ export function JournalEntryList({ entries, accounts, onDeleteEntry }: JournalEn
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <h4 className="font-medium">{entry.description}</h4>
-                    <Badge variant="default" className="bg-secondary">
-                      <CheckCircle className="w-3 h-3 mr-1" />
-                      Posted
-                    </Badge>
+                    {entry.status === 'posted' ? (
+                      <Badge variant="default" className="bg-secondary">
+                        <CheckCircle className="w-3 h-3 mr-1" />
+                        Complete
+                      </Badge>
+                    ) : entry.status === 'draft' ? (
+                      <Badge variant="outline" className="border-muted-foreground">
+                        <Warning className="w-3 h-3 mr-1" />
+                        Draft
+                      </Badge>
+                    ) : (
+                      <Badge variant="destructive">
+                        <Warning className="w-3 h-3 mr-1" />
+                        Invalid
+                      </Badge>
+                    )}
                   </div>
                   <div className="flex gap-4 text-sm text-muted-foreground">
                     <span>{formatDate(entry.date)}</span>
@@ -93,22 +105,28 @@ export function JournalEntryList({ entries, accounts, onDeleteEntry }: JournalEn
                 <div className="space-y-2">
                   <h5 className="text-sm font-medium text-muted-foreground">Debits</h5>
                   {entry.lines.filter(line => line.debit > 0).map(line => (
-                    <div key={line.id} className="flex justify-between text-sm">
-                      <span className="font-mono text-muted-foreground">{line.accountCode}</span>
-                      <span>{line.accountName}</span>
+                    <div key={line.id} className="flex justify-between text-sm gap-2">
+                      <span className="font-mono text-xs text-muted-foreground">{line.accountCode}</span>
+                      <span className="flex-1">{line.accountName}</span>
                       <span className="font-mono font-medium">{formatCurrency(line.debit)}</span>
                     </div>
                   ))}
+                  {entry.lines.filter(line => line.debit > 0).length === 0 && (
+                    <p className="text-xs text-muted-foreground">No debits</p>
+                  )}
                 </div>
                 <div className="space-y-2">
                   <h5 className="text-sm font-medium text-muted-foreground">Credits</h5>
                   {entry.lines.filter(line => line.credit > 0).map(line => (
-                    <div key={line.id} className="flex justify-between text-sm">
-                      <span className="font-mono text-muted-foreground">{line.accountCode}</span>
-                      <span>{line.accountName}</span>
+                    <div key={line.id} className="flex justify-between text-sm gap-2">
+                      <span className="font-mono text-xs text-muted-foreground">{line.accountCode}</span>
+                      <span className="flex-1">{line.accountName}</span>
                       <span className="font-mono font-medium">{formatCurrency(line.credit)}</span>
                     </div>
                   ))}
+                  {entry.lines.filter(line => line.credit > 0).length === 0 && (
+                    <p className="text-xs text-muted-foreground">No credits</p>
+                  )}
                 </div>
               </div>
             </div>
