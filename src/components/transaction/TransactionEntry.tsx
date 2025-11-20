@@ -37,10 +37,7 @@ interface AccountSuggestion {
 }
 
 export function TransactionEntry({ accounts, entries, accountingPeriods = [], onAddEntry, onUpdateEntry, onDeleteEntry, onBulkDelete, onClearAll, onAuditLog }: TransactionEntryProps) {
-  const [transactionType, setTransactionType] = useState('')
-  const [amount, setAmount] = useState('')
-  const [paymentMethod, setPaymentMethod] = useState('')
-  const [additionalDetails, setAdditionalDetails] = useState('')
+  const [description, setDescription] = useState('')
   const [reference, setReference] = useState('')
   const [date, setDate] = useState(new Date().toISOString().split('T')[0])
   const [lines, setLines] = useState<JournalLine[]>([])
@@ -49,9 +46,7 @@ export function TransactionEntry({ accounts, entries, accountingPeriods = [], on
   const [showEducation, setShowEducation] = useState(false)
   const [currentDraftId, setCurrentDraftId] = useState<string | null>(null)
   const [accountSuggestions, setAccountSuggestions] = useState<Record<string, AccountSuggestion[]>>({})
-  const [transactionTypeError, setTransactionTypeError] = useState<string>('')
-  const [amountError, setAmountError] = useState<string>('')
-  const [paymentMethodError, setPaymentMethodError] = useState<string>('')
+  const [descriptionError, setDescriptionError] = useState<string>('')
   const [dateError, setDateError] = useState<string>('')
 
   const balance = calculateBalance(lines)
@@ -59,17 +54,7 @@ export function TransactionEntry({ accounts, entries, accountingPeriods = [], on
   
   const closedPeriods = accountingPeriods.filter(p => p.status === 'closed' || p.status === 'locked')
 
-  const buildDescription = (): string => {
-    const parts: string[] = []
-    if (transactionType) parts.push(transactionType)
-    if (amount) parts.push(`$${amount}`)
-    if (paymentMethod) parts.push(`via ${paymentMethod}`)
-    if (additionalDetails) parts.push(`- ${additionalDetails}`)
-    return parts.join(' ')
-  }
-
   const saveDraft = () => {
-    const description = buildDescription()
     if (!description.trim()) return
 
     const entry: JournalEntry = {
@@ -91,37 +76,17 @@ export function TransactionEntry({ accounts, entries, accountingPeriods = [], on
   }
 
   useEffect(() => {
-    const description = buildDescription()
     if (lines.length > 0 && description.trim() && balance.balanced && errors.length === 0) {
       saveDraft()
     }
-  }, [lines, transactionType, amount, paymentMethod, additionalDetails, date, reference, balance.balanced, errors.length])
+  }, [lines, description, date, reference, balance.balanced, errors.length])
 
-  const validateTransactionType = (value: string): boolean => {
+  const validateDescription = (value: string): boolean => {
     if (!value.trim()) {
-      setTransactionTypeError('Transaction type is required')
+      setDescriptionError('Please describe the transaction')
       return false
     }
-    setTransactionTypeError('')
-    return true
-  }
-
-  const validateAmount = (value: string): boolean => {
-    if (!value.trim()) {
-      setAmountError('Amount is required')
-      return false
-    }
-    const numValue = parseFloat(value)
-    if (isNaN(numValue) || numValue <= 0) {
-      setAmountError('Please enter a valid amount greater than 0')
-      return false
-    }
-    setAmountError('')
-    return true
-  }
-
-  const validatePaymentMethod = (value: string): boolean => {
-    setPaymentMethodError('')
+    setDescriptionError('')
     return true
   }
 
@@ -146,12 +111,11 @@ export function TransactionEntry({ accounts, entries, accountingPeriods = [], on
   }
 
   const handleParseTransaction = async () => {
-    const isTypeValid = validateTransactionType(transactionType)
-    const isAmountValid = validateAmount(amount)
+    const isDescriptionValid = validateDescription(description)
     const isDateValid = validateDate(date)
     
-    if (!isTypeValid || !isAmountValid) {
-      toast.error('Please fill in all required fields')
+    if (!isDescriptionValid) {
+      toast.error('Please describe the transaction')
       return
     }
     
@@ -175,7 +139,6 @@ export function TransactionEntry({ accounts, entries, accountingPeriods = [], on
 
     setIsProcessing(true)
     try {
-      const description = buildDescription()
       const suggestion = await parseNaturalLanguageTransaction(description, accounts, onAuditLog)
       
       const newLines: JournalLine[] = suggestion.lines.map(line => ({
@@ -253,19 +216,14 @@ export function TransactionEntry({ accounts, entries, accountingPeriods = [], on
   }
 
   const handleClear = () => {
-    setTransactionType('')
-    setAmount('')
-    setPaymentMethod('')
-    setAdditionalDetails('')
+    setDescription('')
     setReference('')
     setDate(new Date().toISOString().split('T')[0])
     setLines([])
     setReasoning('')
     setCurrentDraftId(null)
     setAccountSuggestions({})
-    setTransactionTypeError('')
-    setAmountError('')
-    setPaymentMethodError('')
+    setDescriptionError('')
     setDateError('')
   }
 
@@ -293,8 +251,8 @@ export function TransactionEntry({ accounts, entries, accountingPeriods = [], on
           <div className="flex flex-col items-center">
             <div className="w-full flex items-center justify-between mb-3">
               <div>
-                <CardTitle>AI-Powered Transaction Entry</CardTitle>
-                <CardDescription>Describe any business transaction naturally - the AI understands everything from invoices to government fees</CardDescription>
+                <CardTitle>Natural Language Transaction Entry</CardTitle>
+                <CardDescription>Describe any transaction in plain English - AI does the heavy lifting</CardDescription>
               </div>
             </div>
             <Button
@@ -315,24 +273,17 @@ export function TransactionEntry({ accounts, entries, accountingPeriods = [], on
               <AlertDescription>
                 <strong>Double-Entry Bookkeeping:</strong> Every transaction affects at least two accounts. 
                 Assets & Expenses increase with Debits. Liabilities, Equity & Revenue increase with Credits.
-                Debits must always equal Credits to maintain balance. The AI will suggest accounts based on your transaction details.
+                Debits must always equal Credits to maintain balance.
                 <div className="mt-3 text-sm">
-                  <strong>Required Information:</strong>
+                  <strong>How Natural Language Input Works:</strong>
                   <ul className="list-disc list-inside mt-1 space-y-1">
-                    <li><strong>What happened</strong> - Describe the transaction naturally</li>
-                    <li><strong>Amount</strong> - How much money was involved</li>
+                    <li>Simply describe what happened in plain English</li>
+                    <li>The AI extracts amounts, accounts, and context automatically</li>
+                    <li>No predefined columns or rigid formats required</li>
+                    <li>AI identifies debit/credit logic from your description</li>
                   </ul>
                   <div className="mt-2 p-2 bg-background/50 rounded">
-                    <strong>💡 Maximum Flexibility:</strong> This system understands ANY business transaction! Government fees, stamp duties, invoice collections, reimbursements, accruals - just describe what happened in plain language. The AI will figure out the right accounts, even for unusual scenarios.
-                  </div>
-                  <div className="mt-2 p-2 bg-primary/10 rounded text-xs">
-                    <strong>Examples:</strong>
-                    <ul className="list-disc list-inside mt-1 space-y-0.5">
-                      <li>"Issued invoice to collect stamping fees from LHDN"</li>
-                      <li>"Paid government regulatory fee for business license"</li>
-                      <li>"Received payment from customer for services rendered"</li>
-                      <li>"Accrued monthly rent expense"</li>
-                    </ul>
+                    <strong>💡 Maximum Flexibility:</strong> This system understands ANY business transaction! Government fees, stamp duties, invoice collections, reimbursements, accruals - just describe what happened in plain language. The AI will figure out the right accounts and generate the journal entry for you to review.
                   </div>
                 </div>
               </AlertDescription>
@@ -387,106 +338,48 @@ export function TransactionEntry({ accounts, entries, accountingPeriods = [], on
             </div>
           </div>
 
-          <div className="space-y-4">
-            <div className="grid gap-4 sm:grid-cols-3">
-              <div className="space-y-2">
-                <Label htmlFor="transaction-type" className="flex items-center gap-1">
-                  What happened? <span className="text-destructive">*</span>
-                </Label>
-                <Input
-                  id="transaction-type"
-                  data-tour="transaction-input"
-                  placeholder="e.g., Issued invoice to collect stamping fees from LHDN"
-                  value={transactionType}
-                  onChange={(e) => {
-                    setTransactionType(e.target.value)
-                    if (e.target.value) setTransactionTypeError('')
-                  }}
-                  onBlur={(e) => validateTransactionType(e.target.value)}
-                  className={transactionTypeError ? 'border-destructive' : ''}
-                />
-                {transactionTypeError && (
-                  <p className="text-xs text-destructive">{transactionTypeError}</p>
-                )}
-                <p className="text-xs text-muted-foreground">
-                  Describe the transaction naturally - be as specific as you want
-                </p>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="transaction-amount" className="flex items-center gap-1">
-                  Amount <span className="text-destructive">*</span>
-                </Label>
-                <Input
-                  id="transaction-amount"
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  placeholder="0.00"
-                  value={amount}
-                  onChange={(e) => {
-                    setAmount(e.target.value)
-                    if (e.target.value && parseFloat(e.target.value) > 0) {
-                      setAmountError('')
-                    }
-                  }}
-                  onBlur={(e) => validateAmount(e.target.value)}
-                  className={`font-mono ${amountError ? 'border-destructive' : ''}`}
-                />
-                {amountError && (
-                  <p className="text-xs text-destructive">{amountError}</p>
-                )}
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="payment-method" className="flex items-center gap-1">
-                  How was it paid/received? <span className="text-muted-foreground text-xs font-normal ml-1">(optional)</span>
-                </Label>
-                <Input
-                  id="payment-method"
-                  placeholder="e.g., bank transfer, cash, credit card, invoice"
-                  value={paymentMethod}
-                  onChange={(e) => {
-                    setPaymentMethod(e.target.value)
-                    if (e.target.value) setPaymentMethodError('')
-                  }}
-                  onBlur={(e) => e.target.value && validatePaymentMethod(e.target.value)}
-                  className={paymentMethodError ? 'border-destructive' : ''}
-                />
-                {paymentMethodError && (
-                  <p className="text-xs text-destructive">{paymentMethodError}</p>
-                )}
-                <p className="text-xs text-muted-foreground">
-                  Optional, but helps the AI understand the transaction better
-                </p>
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="additional-details">
-                Additional Details (Optional)
-              </Label>
-              <Textarea
-                id="additional-details"
-                placeholder="e.g., from ABC Corp for consulting services, office supplies for January"
-                value={additionalDetails}
-                onChange={(e) => setAdditionalDetails(e.target.value)}
-                rows={2}
-              />
-              <p className="text-xs text-muted-foreground">
-                Provide context like who, what for, or which period
+          <div className="space-y-2">
+            <Label htmlFor="transaction-description" className="flex items-center gap-1 text-base">
+              Describe the transaction
+            </Label>
+            <Textarea
+              id="transaction-description"
+              data-tour="transaction-input"
+              placeholder="Example: Paid rent $1000 cash for November office space"
+              value={description}
+              onChange={(e) => {
+                setDescription(e.target.value)
+                if (e.target.value) setDescriptionError('')
+              }}
+              onBlur={(e) => validateDescription(e.target.value)}
+              className={`min-h-[120px] ${descriptionError ? 'border-destructive' : ''}`}
+              rows={5}
+            />
+            {descriptionError && (
+              <p className="text-xs text-destructive">{descriptionError}</p>
+            )}
+            <div className="bg-muted/50 rounded-lg p-3 space-y-2">
+              <p className="text-xs font-medium flex items-center gap-2">
+                <Lightbulb className="w-4 h-4" />
+                Write naturally - no restrictions on format
               </p>
+              <div className="space-y-1 text-xs text-muted-foreground">
+                <p><strong>✓</strong> Include amounts, accounts, or just describe what happened</p>
+                <p><strong>✓</strong> "Issued invoice to collect stamping fees from LHDN"</p>
+                <p><strong>✓</strong> "Customer paid $500 for invoice #123, plus $50 late fee"</p>
+                <p><strong>✓</strong> "Paid government regulatory fee $2000 by bank transfer"</p>
+              </div>
             </div>
           </div>
 
           <div className="flex gap-3">
             <Button
               onClick={handleParseTransaction}
-              disabled={isProcessing || !transactionType || !amount}
+              disabled={isProcessing || !description.trim()}
               className="flex-1"
             >
               <Sparkle className="w-4 h-4 mr-2" />
-              {isProcessing ? 'Analyzing Transaction...' : 'Identify Accounts with AI'}
+              {isProcessing ? 'Analyzing Transaction...' : 'AI Generate Journal Entry'}
             </Button>
             <Button variant="outline" onClick={handleClear} disabled={isProcessing}>
               Clear
@@ -526,15 +419,15 @@ export function TransactionEntry({ accounts, entries, accountingPeriods = [], on
                       No journal lines yet
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      Fill in the transaction details above and click "Identify Accounts with AI" to get started.
+                      Describe your transaction above and click "AI Generate Journal Entry" to get started.
                     </p>
                   </div>
                   <div className="bg-muted/50 rounded-lg p-3 mt-3 text-left">
                     <p className="text-xs font-medium mb-1">💡 Quick Tips:</p>
                     <ul className="text-xs text-muted-foreground space-y-1 list-disc list-inside">
-                      <li>Select the transaction type from the dropdown</li>
-                      <li>Enter the exact amount (e.g., "1500.00")</li>
-                      <li>Choose how the payment was made or received</li>
+                      <li>Write in plain English - no special format required</li>
+                      <li>Include amounts and account types if you know them</li>
+                      <li>The AI parses whatever you type and generates the journal entry</li>
                     </ul>
                   </div>
                 </div>
