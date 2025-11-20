@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Toaster } from '@/components/ui/sonner'
 import { toast } from 'sonner'
 import { Calculator, Table, ArrowsLeftRight, FileArrowDown, Question } from '@phosphor-icons/react'
-import type { Account, JournalEntry, AccountMapping, AIAuditLog } from '@/lib/types'
+import type { Account, JournalEntry, AccountMapping, AIAuditLog, AccountingPeriod } from '@/lib/types'
 import { TransactionEntry } from '@/components/transaction/TransactionEntry'
 import { ChartOfAccounts } from '@/components/accounts/ChartOfAccounts'
 import { AccountMappingView } from '@/components/mapping/AccountMappingView'
@@ -20,12 +20,14 @@ function App() {
   const [entriesRaw, setEntries] = useKV<JournalEntry[]>('journal-entries', [])
   const [mappingsRaw, setMappings] = useKV<AccountMapping[]>('account-mappings', [])
   const [aiLogsRaw, setAiLogs] = useKV<AIAuditLog[]>('ai-audit-logs', [])
+  const [periodsRaw, setAccountingPeriods] = useKV<AccountingPeriod[]>('accounting-periods', [])
   const [hasCompletedTour, setHasCompletedTour] = useKV<boolean>('onboarding-completed', false)
   
   const accounts = Array.isArray(accountsRaw) ? accountsRaw : []
   const entries = Array.isArray(entriesRaw) ? entriesRaw : []
   const mappings = Array.isArray(mappingsRaw) ? mappingsRaw : []
   const aiLogs = Array.isArray(aiLogsRaw) ? aiLogsRaw : []
+  const accountingPeriods = Array.isArray(periodsRaw) ? periodsRaw : []
   
   const [showWelcome, setShowWelcome] = useState(false)
   const [showOnboarding, setShowOnboarding] = useState(false)
@@ -48,7 +50,7 @@ function App() {
       if (updated.length > safeArray.length) {
         const newEntry = updated[0]
         try {
-          assertInvariants(newEntry, accounts)
+          assertInvariants(newEntry, accounts, accountingPeriods)
         } catch (error) {
           toast.error(error instanceof Error ? error.message : 'Invalid journal entry')
           return safeArray
@@ -144,6 +146,7 @@ function App() {
             <TransactionEntry
               accounts={accounts}
               entries={entries}
+              accountingPeriods={accountingPeriods}
               onAddEntry={(entry) => safeSetEntries((current) => [entry, ...current])}
               onUpdateEntry={(id, updated) =>
                 safeSetEntries((current) =>

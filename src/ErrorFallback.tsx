@@ -37,7 +37,7 @@ export const ErrorFallback = ({ error, resetErrorBoundary }) => {
   const guidance = getErrorGuidance(error.message)
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4">
+    <div className="fixed inset-0 bg-background flex items-center justify-center p-4 z-50">
       <div className="w-full max-w-2xl space-y-6">
         <Alert variant="destructive">
           <AlertTriangleIcon className="h-4 w-4" />

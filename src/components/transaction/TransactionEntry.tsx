@@ -11,9 +11,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Plus, Sparkle, CheckCircle, Warning, GraduationCap, Trash, Lightbulb, ArrowsLeftRight, FileArrowUp } from '@phosphor-icons/react'
 import { toast } from 'sonner'
-import type { Account, JournalEntry, JournalLine, AIAuditLog } from '@/lib/types'
+import type { Account, JournalEntry, JournalLine, AIAuditLog, AccountingPeriod } from '@/lib/types'
 import { parseNaturalLanguageTransaction } from '@/lib/ai-service'
-import { validateJournalEntry, calculateBalance, formatCurrency, generateId } from '@/lib/accounting'
+import { validateJournalEntry, calculateBalance, formatCurrency, generateId, validateTransactionDate } from '@/lib/accounting'
 import { JournalEntryList } from './JournalEntryList'
 import { DocumentImport } from './DocumentImport'
 import { JournalLineDetail } from './JournalLineDetail'
@@ -21,6 +21,7 @@ import { JournalLineDetail } from './JournalLineDetail'
 interface TransactionEntryProps {
   accounts: Account[]
   entries: JournalEntry[]
+  accountingPeriods?: AccountingPeriod[]
   onAddEntry: (entry: JournalEntry) => void
   onUpdateEntry: (id: string, updated: Partial<JournalEntry>) => void
   onDeleteEntry: (id: string) => void
@@ -35,7 +36,7 @@ interface AccountSuggestion {
   confidence: number
 }
 
-export function TransactionEntry({ accounts, entries, onAddEntry, onUpdateEntry, onDeleteEntry, onBulkDelete, onClearAll, onAuditLog }: TransactionEntryProps) {
+export function TransactionEntry({ accounts, entries, accountingPeriods = [], onAddEntry, onUpdateEntry, onDeleteEntry, onBulkDelete, onClearAll, onAuditLog }: TransactionEntryProps) {
   const [description, setDescription] = useState('')
   const [reference, setReference] = useState('')
   const [date, setDate] = useState(new Date().toISOString().split('T')[0])
@@ -50,6 +51,8 @@ export function TransactionEntry({ accounts, entries, onAddEntry, onUpdateEntry,
 
   const balance = calculateBalance(lines)
   const errors = validateJournalEntry(lines)
+  
+  const closedPeriods = accountingPeriods.filter(p => p.status === 'closed' || p.status === 'locked')
 
   const saveDraft = () => {
     if (!description.trim()) return
@@ -94,30 +97,15 @@ export function TransactionEntry({ accounts, entries, onAddEntry, onUpdateEntry,
   }
 
   const validateDate = (value: string): boolean => {
-    if (!value) {
-      setDateError('Transaction date is required')
+    const validation = validateTransactionDate(value, closedPeriods)
+    
+    if (!validation.valid) {
+      setDateError(validation.error || 'Invalid date')
       return false
     }
     
-    const selectedDate = new Date(value)
-    const today = new Date()
-    const oneYearAgo = new Date()
-    oneYearAgo.setFullYear(today.getFullYear() - 1)
-    const oneYearAhead = new Date()
-    oneYearAhead.setFullYear(today.getFullYear() + 1)
-    
-    if (isNaN(selectedDate.getTime())) {
-      setDateError('Invalid date format')
-      return false
-    }
-    
-    if (selectedDate < oneYearAgo) {
-      setDateError('Warning: Date is more than one year in the past')
-      return true
-    }
-    
-    if (selectedDate > oneYearAhead) {
-      setDateError('Warning: Date is more than one year in the future')
+    if (validation.warning) {
+      setDateError(validation.warning)
       return true
     }
     
@@ -134,8 +122,14 @@ export function TransactionEntry({ accounts, entries, onAddEntry, onUpdateEntry,
       return
     }
     
-    if (!isDateValid && dateError.includes('required')) {
-      toast.error('Please select a transaction date')
+    if (!isDateValid && (dateError.includes('required') || dateError.includes('closed'))) {
+      if (dateError.includes('closed')) {
+        toast.error('Cannot create transaction in closed period', {
+          description: dateError
+        })
+      } else {
+        toast.error('Please select a transaction date')
+      }
       return
     }
 
@@ -292,6 +286,17 @@ export function TransactionEntry({ accounts, entries, onAddEntry, onUpdateEntry,
             </Alert>
           )}
 
+          {dateError && dateError.includes('closed') && (
+            <Alert variant="destructive">
+              <Warning className="w-4 h-4" />
+              <AlertDescription>
+                <strong className="block mb-1">Closed Accounting Period</strong>
+                {dateError}
+                <p className="mt-2 text-sm">Please select a date in an open accounting period or contact your administrator to reopen this period.</p>
+              </AlertDescription>
+            </Alert>
+          )}
+
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="transaction-date" className="flex items-center gap-1">
@@ -306,10 +311,14 @@ export function TransactionEntry({ accounts, entries, onAddEntry, onUpdateEntry,
                   validateDate(e.target.value)
                 }}
                 onBlur={(e) => validateDate(e.target.value)}
-                className={dateError && dateError.includes('required') ? 'border-destructive' : ''}
+                className={dateError && !dateError.includes('Warning') ? 'border-destructive' : dateError ? 'border-yellow-500' : ''}
               />
               {dateError && (
-                <p className={`text-xs ${dateError.includes('Warning') ? 'text-yellow-600' : 'text-destructive'}`}>
+                <p className={`text-xs font-medium ${
+                  dateError.includes('Warning') ? 'text-yellow-600' : 
+                  dateError.includes('closed') ? 'text-destructive font-semibold' : 
+                  'text-destructive'
+                }`}>
                   {dateError}
                 </p>
               )}

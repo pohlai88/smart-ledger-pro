@@ -201,6 +201,72 @@ export function generateId(): string {
   return `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
 }
 
+export function isDateInClosedPeriod(
+  transactionDate: string,
+  closedPeriods: Array<{ startDate: string; endDate: string; status: 'closed' | 'locked' }>
+): { isClosed: boolean; periodName?: string } {
+  const txDate = new Date(transactionDate)
+  
+  for (const period of closedPeriods) {
+    const startDate = new Date(period.startDate)
+    const endDate = new Date(period.endDate)
+    
+    if (txDate >= startDate && txDate <= endDate && (period.status === 'closed' || period.status === 'locked')) {
+      return {
+        isClosed: true,
+        periodName: `${formatDate(period.startDate)} - ${formatDate(period.endDate)}`
+      }
+    }
+  }
+  
+  return { isClosed: false }
+}
+
+export function validateTransactionDate(
+  date: string,
+  closedPeriods: Array<{ startDate: string; endDate: string; status: 'closed' | 'locked' }> = []
+): { valid: boolean; error?: string; warning?: string } {
+  if (!date || date.trim() === '') {
+    return { valid: false, error: 'Transaction date is required' }
+  }
+  
+  const selectedDate = new Date(date)
+  
+  if (isNaN(selectedDate.getTime())) {
+    return { valid: false, error: 'Invalid date format' }
+  }
+  
+  const closedPeriodCheck = isDateInClosedPeriod(date, closedPeriods)
+  if (closedPeriodCheck.isClosed) {
+    return {
+      valid: false,
+      error: `Cannot create transactions in closed accounting period (${closedPeriodCheck.periodName}). This period has been finalized and locked.`
+    }
+  }
+  
+  const today = new Date()
+  const oneYearAgo = new Date()
+  oneYearAgo.setFullYear(today.getFullYear() - 1)
+  const oneYearAhead = new Date()
+  oneYearAhead.setFullYear(today.getFullYear() + 1)
+  
+  if (selectedDate < oneYearAgo) {
+    return {
+      valid: true,
+      warning: 'Date is more than one year in the past. Please verify this is correct.'
+    }
+  }
+  
+  if (selectedDate > oneYearAhead) {
+    return {
+      valid: true,
+      warning: 'Date is more than one year in the future. Please verify this is correct.'
+    }
+  }
+  
+  return { valid: true }
+}
+
 export function calculateStringSimilarity(str1: string, str2: string): number {
   const s1 = str1.toLowerCase()
   const s2 = str2.toLowerCase()

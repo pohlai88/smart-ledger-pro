@@ -1,4 +1,4 @@
-import type { JournalEntry, Account } from './types'
+import type { JournalEntry, Account, AccountingPeriod } from './types'
 
 export const ROUNDING_TOLERANCE = 0.01
 
@@ -11,7 +11,8 @@ export interface LedgerInvariantError {
 
 export function enforceInvariants(
   entry: JournalEntry,
-  accounts: Account[]
+  accounts: Account[],
+  closedPeriods: AccountingPeriod[] = []
 ): LedgerInvariantError[] {
   const errors: LedgerInvariantError[] = []
 
@@ -127,6 +128,28 @@ export function enforceInvariants(
         severity: 'error',
         details: { date: entry.date }
       })
+    } else {
+      const txDate = new Date(entry.date)
+      for (const period of closedPeriods.filter(p => p.status === 'closed' || p.status === 'locked')) {
+        const startDate = new Date(period.startDate)
+        const endDate = new Date(period.endDate)
+        
+        if (txDate >= startDate && txDate <= endDate) {
+          errors.push({
+            rule: 'CLOSED_PERIOD',
+            message: `Cannot create transaction in closed accounting period "${period.name}" (${period.startDate} to ${period.endDate}). This period has been finalized.`,
+            severity: 'error',
+            details: { 
+              date: entry.date, 
+              periodId: period.id,
+              periodName: period.name,
+              periodStart: period.startDate,
+              periodEnd: period.endDate
+            }
+          })
+          break
+        }
+      }
     }
   }
 
@@ -156,9 +179,10 @@ export function enforceInvariants(
 
 export function assertInvariants(
   entry: JournalEntry,
-  accounts: Account[]
+  accounts: Account[],
+  closedPeriods: AccountingPeriod[] = []
 ): void {
-  const errors = enforceInvariants(entry, accounts)
+  const errors = enforceInvariants(entry, accounts, closedPeriods)
   const criticalErrors = errors.filter(e => e.severity === 'error')
   
   if (criticalErrors.length > 0) {
@@ -169,17 +193,19 @@ export function assertInvariants(
 
 export function getInvariantWarnings(
   entry: JournalEntry,
-  accounts: Account[]
+  accounts: Account[],
+  closedPeriods: AccountingPeriod[] = []
 ): LedgerInvariantError[] {
-  const errors = enforceInvariants(entry, accounts)
+  const errors = enforceInvariants(entry, accounts, closedPeriods)
   return errors.filter(e => e.severity === 'warning')
 }
 
 export function validateInvariantsWithDetails(
   entry: JournalEntry,
-  accounts: Account[]
+  accounts: Account[],
+  closedPeriods: AccountingPeriod[] = []
 ): { valid: boolean; errors: LedgerInvariantError[]; warnings: LedgerInvariantError[] } {
-  const allErrors = enforceInvariants(entry, accounts)
+  const allErrors = enforceInvariants(entry, accounts, closedPeriods)
   const errors = allErrors.filter(e => e.severity === 'error')
   const warnings = allErrors.filter(e => e.severity === 'warning')
   

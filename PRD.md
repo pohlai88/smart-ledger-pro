@@ -31,14 +31,14 @@ A comprehensive accounting application that combines intelligent transaction pro
 - **Success criteria**: All accounts have valid codes, types, and parent relationships; standards compliance rules applied; users understand framework trade-offs through KPMG guidance
 
 ### Natural Language Transaction Entry
-- **Functionality**: Parse plain English descriptions and generate double-entry journal entries using LLM with intelligent account identification. Now includes document import with OCR for receipts, invoices, and bank statements, plus bulk operations for managing multiple entries. **Enhanced with mandatory field validation, real-time error feedback, and comprehensive error guidance**
-- **Purpose**: Makes accounting accessible and reduces errors by automating journal entry creation with AI-guided account selection, document scanning, and efficient bulk management. Clear validation prevents wasted time by catching errors early
+- **Functionality**: Parse plain English descriptions and generate double-entry journal entries using LLM with intelligent account identification. Now includes document import with OCR for receipts, invoices, and bank statements, plus bulk operations for managing multiple entries. **Enhanced with mandatory field validation, real-time error feedback, comprehensive error guidance, and accounting period validation to prevent entries in closed periods**
+- **Purpose**: Makes accounting accessible and reduces errors by automating journal entry creation with AI-guided account selection, document scanning, and efficient bulk management. Clear validation prevents wasted time by catching errors early. Period locking ensures financial integrity
 - **Trigger**: User types transaction description in natural language, uploads a document image/PDF, or selects multiple entries for bulk operations
 - **Progression**: 
-  - Manual Entry: Type description (mandatory, min 10 chars with guidance) → Select date (mandatory with validation) → Optional reference → AI analyzes and identifies accounts → Suggests debit/credit entries with explanations → User reviews/adjusts accounts (mandatory) and amounts (mandatory, validated) → Real-time validation feedback on each field → Entry auto-saves when balanced → Appears in journal
+  - Manual Entry: Type description (mandatory, min 10 chars with guidance) → Select date (mandatory with validation + closed period check) → Optional reference → AI analyzes and identifies accounts → Suggests debit/credit entries with explanations → User reviews/adjusts accounts (mandatory) and amounts (mandatory, validated) → Real-time validation feedback on each field → Entry auto-saves when balanced → Appears in journal
   - Document Import: Upload receipt/invoice/statement → AI OCR extracts text and amounts → Analyzes transaction details → Suggests journal entry → User reviews with validated fields → Entry created automatically
   - Bulk Operations: Select multiple entries using checkboxes → Choose bulk delete or clear all → Confirm action → Entries removed with audit trail
-- **Success criteria**: Transactions parse accurately 90%+ of time, OCR extracts document data with 70%+ confidence, debits always equal credits, entries follow accounting principles, bulk operations process correctly, selection UI is intuitive, all mandatory fields clearly marked with *, validation errors show specific guidance, users understand what information is required before submitting
+- **Success criteria**: Transactions parse accurately 90%+ of time, OCR extracts document data with 70%+ confidence, debits always equal credits, entries follow accounting principles, bulk operations process correctly, selection UI is intuitive, all mandatory fields clearly marked with *, validation errors show specific guidance, users understand what information is required before submitting, closed periods prevent entry creation with clear error messages
 
 ### Legacy Account Mapping Engine
 - **Functionality**: Map old chart of accounts to new structure with AI-assisted matching, bulk operations, and simulation
@@ -78,10 +78,11 @@ A comprehensive accounting application that combines intelligent transaction pro
 - **Historical Transaction Updates**: Require explicit confirmation, show before/after comparison, create restore point
 - **Missing Required Fields**: Real-time validation with clear error messages, visual indicators (red asterisk *), field-level feedback explaining what's needed
 - **Invalid Dates**: Warn for dates >1 year past/future, block invalid date formats, show helpful messages
+- **Closed Accounting Periods**: Block transactions in closed/locked periods with prominent error messages explaining the issue and suggesting solutions
 - **Insufficient Description**: Require minimum 10 characters with helpful prompt about what to include (amount, payment method, transaction type)
 - **Missing Accounts**: Graceful error handling when no accounts exist, directing users to Chart of Accounts tab first
 - **Zero or Missing Amounts**: Visual warnings (yellow border) on fields requiring values, inline validation messages
-- **Application Errors**: Enhanced error fallback page with actionable troubleshooting steps, multiple recovery options, user-friendly explanations
+- **Application Errors**: Enhanced error fallback page centered on screen with actionable troubleshooting steps, multiple recovery options, user-friendly explanations
 
 ## Design Direction
 

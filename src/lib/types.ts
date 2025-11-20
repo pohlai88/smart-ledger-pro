@@ -126,3 +126,13 @@ export interface AIAuditLog {
   userAction?: 'accepted' | 'rejected' | 'modified'
   notes?: string
 }
+
+export interface AccountingPeriod {
+  id: string
+  name: string
+  startDate: string
+  endDate: string
+  status: 'open' | 'closed' | 'locked'
+  closedAt?: string
+  closedBy?: string
+}
