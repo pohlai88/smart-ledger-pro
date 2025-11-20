@@ -14,7 +14,7 @@ import { assertInvariants } from '@/lib/ledger-invariants'
 import { Onboarding } from '@/components/onboarding/Onboarding'
 import { WelcomeDialog } from '@/components/onboarding/WelcomeDialog'
 import { OnboardingChoiceDialog } from '@/components/onboarding/OnboardingChoiceDialog'
-import { ledgerAIWizardSteps } from '@/components/onboarding/wizard-steps'
+import { createLedgerAIWizardSteps } from '@/components/onboarding/wizard-steps-new'
 import { ledgerAITourSteps } from '@/components/onboarding/tour-steps'
 
 function App() {
@@ -210,7 +210,7 @@ function App() {
 
       <Onboarding
         mode={onboardingMode || 'wizard'}
-        wizardSteps={ledgerAIWizardSteps}
+        wizardSteps={createLedgerAIWizardSteps()}
         tourSteps={ledgerAITourSteps}
         isOpen={onboardingMode !== null}
         onClose={handleOnboardingClose}

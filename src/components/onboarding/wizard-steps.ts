@@ -1,1 +1,1 @@
-export { ledgerAIWizardSteps } from './wizard-steps.tsx'
+export { createLedgerAIWizardSteps } from './wizard-steps-new'

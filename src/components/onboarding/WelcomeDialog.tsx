@@ -46,11 +46,11 @@ export function WelcomeDialog({ isOpen, onStartWizard, onStartTour, onSkip }: We
             </div>
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-1">
-                <div className="font-semibold text-foreground">Interactive Product Tour</div>
+                <div className="font-semibold text-foreground">Interactive Tutorial</div>
                 <Badge variant="secondary" className="text-xs">Recommended</Badge>
               </div>
               <div className="text-sm text-muted-foreground">
-                Follow a step-by-step guide that highlights real UI elements and walks you through each feature
+                Learn by doing with an interactive walkthrough of key features and try real examples
               </div>
             </div>
           </button>
@@ -63,9 +63,9 @@ export function WelcomeDialog({ isOpen, onStartWizard, onStartTour, onSkip }: We
               <Cursor className="w-6 h-6 text-secondary" weight="duotone" />
             </div>
             <div className="flex-1">
-              <div className="font-semibold text-foreground mb-1">Quick Self-Guided Tour</div>
+              <div className="font-semibold text-foreground mb-1">Quick Tour</div>
               <div className="text-sm text-muted-foreground">
-                Explore the interface at your own pace with tooltips explaining each section
+                Explore the interface with tooltips that highlight and explain each feature
               </div>
             </div>
           </button>

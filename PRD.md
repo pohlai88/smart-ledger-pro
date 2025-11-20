@@ -12,16 +12,16 @@ A comprehensive accounting application that combines intelligent transaction pro
 
 ## Essential Features
 
-### First-Time User Onboarding with Guided Tour
-- **Functionality**: Modern SaaS-style interactive onboarding with two modes: (1) **Interactive Product Tour** - A step-by-step wizard that spotlights real UI elements with contextual tooltips positioned near each feature, allowing users to see and understand the actual interface as they learn. (2) **Quick Self-Guided Tour** - Similar spotlight-based tour but more condensed, allowing users to navigate at their own pace. Both modes highlight real elements with animated borders and darkened overlays (spotlight effect) like Notion, Linear, and Loom.
-- **Purpose**: Reduces learning curve by teaching users directly on the real interface rather than showing abstract illustrations, following modern best practices where users learn by doing and seeing actual UI elements
-- **Trigger**: Automatically starts on first application load (500ms delay) with a welcome dialog offering two tour options; manually triggered anytime by clicking "How to Use" button in header
+### First-Time User Onboarding with Guided Tutorial
+- **Functionality**: Modern SaaS-style interactive onboarding with two modes: (1) **Interactive Tutorial** - A modal-based wizard with rich interactive content where users learn by doing and trying real examples (like Notion's onboarding). Each step presents educational content, interactive demos, and visual examples in a full-screen modal experience. (2) **Quick Tour** - A spotlight-based tour that highlights real UI elements with contextual tooltips positioned near each feature.
+- **Purpose**: Reduces learning curve by teaching users through an immersive, hands-on experience where they can interact with examples before entering the actual interface, following modern best practices where users learn by doing
+- **Trigger**: Automatically starts on first application load (500ms delay) with a welcome dialog offering two tutorial options; manually triggered anytime by clicking "How to Use" button in header
 - **Progression**: 
-  - Welcome dialog with choice between Interactive Tour (recommended) or Quick Tour
-  - Interactive Tour: Welcome message (center) → Tabs navigation spotlight → Natural language input spotlight with action hint → Document upload tab spotlight → Journal entries list spotlight → Chart of Accounts tab spotlight with click hint → Account Mapping tab spotlight → Reports tab spotlight → Completion message (center)
-  - Quick Tour: Same progression but more condensed explanations
-  - Each step shows: Progress bar, step counter (e.g., "Step 3 of 9"), previous/next navigation, skip tour option, and clickable step indicators
-- **Success criteria**: Users complete tour or skip intentionally, tour state persists (doesn't repeat unless manually triggered), spotlight effects properly highlight elements with animated glowing borders, tooltips are positioned intelligently (avoiding screen edges), the "How to Use" button successfully relaunches either tour mode, users can navigate between steps freely, and the interface remains partially visible through the semi-transparent overlay
+  - Welcome dialog with choice between Interactive Tutorial (recommended) or Quick Tour
+  - Interactive Tutorial: Welcome screen with feature overview → Try natural language entry with live demo → Understanding journal entries with examples → Chart of accounts explanation → Reports overview → Completion with quick start tips
+  - Quick Tour: Spotlight-based tour highlighting tabs, input fields, and main interface sections with tooltips
+  - Each step shows: Progress bar, step counter, previous/next navigation, skip option, and clickable step indicators
+- **Success criteria**: Users complete tutorial or skip intentionally, tutorial state persists (doesn't repeat unless manually triggered), modal provides immersive learning experience, interactive demos work properly, the "How to Use" button successfully relaunches either mode, users can navigate between steps freely, and the experience feels polished and professional like Notion or Linear
 
 ### Chart of Accounts Management
 - **Functionality**: Create, import (CSV/Excel), and organize hierarchical chart of accounts with support for multiple accounting standards (IFRS/GAAP/MFRS) with KPMG-recommended templates
