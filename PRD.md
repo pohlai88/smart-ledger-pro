@@ -12,6 +12,13 @@ A comprehensive accounting application that combines intelligent transaction pro
 
 ## Essential Features
 
+### First-Time User Onboarding with Guided Tour
+- **Functionality**: Interactive guided tour with spotlight overlay highlighting key UI elements with animated cursor pointers, step-by-step tooltips, and progress tracking. Automatically launches on first visit with option to replay anytime via "How to Use" button
+- **Purpose**: Reduces learning curve and helps new users quickly understand the system's capabilities without external documentation
+- **Trigger**: Automatically starts on first application load (800ms delay); manually triggered by clicking "How to Use" button in header
+- **Progression**: Welcome message → Tab navigation explanation → Natural language input demo → Document upload feature → Journal entries list → Chart of Accounts overview → Reports overview → Completion with success message
+- **Success criteria**: Users complete tour or skip intentionally, tour state persists (doesn't repeat), spotlight effects highlight correct elements, tooltips are readable and positioned correctly, "How to Use" button successfully relaunches tour
+
 ### Chart of Accounts Management
 - **Functionality**: Create, import (CSV/Excel), and organize hierarchical chart of accounts with support for multiple accounting standards (IFRS/GAAP/MFRS) with KPMG-recommended templates
 - **Purpose**: Establishes the foundation for all accounting operations and ensures compliance with chosen standard using industry best practices

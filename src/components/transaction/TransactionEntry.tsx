@@ -176,7 +176,7 @@ export function TransactionEntry({ accounts, entries, onAddEntry, onUpdateEntry,
             <Sparkle className="w-4 h-4 mr-2" />
             Manual Entry
           </TabsTrigger>
-          <TabsTrigger value="import">
+          <TabsTrigger value="import" data-tour="document-upload">
             <FileArrowUp className="w-4 h-4 mr-2" />
             Import Document
           </TabsTrigger>
@@ -237,6 +237,7 @@ export function TransactionEntry({ accounts, entries, onAddEntry, onUpdateEntry,
             <Label htmlFor="transaction-description">Transaction Description</Label>
             <Textarea
               id="transaction-description"
+              data-tour="transaction-input"
               placeholder="Describe your business transaction (e.g., 'Customer paid $1,500 cash for services', 'Paid $800 rent by check', 'Purchased equipment for $5,000 on credit')"
               value={description}
               onChange={(e) => setDescription(e.target.value)}

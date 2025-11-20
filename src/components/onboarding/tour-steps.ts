@@ -1,0 +1,60 @@
+import { TourStep } from './OnboardingTour'
+
+export const ledgerAITourSteps: TourStep[] = [
+  {
+    id: 'welcome',
+    target: '[data-tour="header"]',
+    title: 'Welcome to Ledger AI! 🎉',
+    content: 'Your intelligent accounting companion. This quick tour will show you how to record transactions, manage accounts, and generate reports. You can replay this tour anytime from the "How to Use" button.',
+    placement: 'bottom',
+    spotlightPadding: 12,
+  },
+  {
+    id: 'tabs',
+    target: '[data-tour="tabs"]',
+    title: 'Navigate Your Workspace',
+    content: 'Use these tabs to access different sections: Transactions for recording entries, Chart of Accounts for account management, Mapping for migrations, and Reports for financial statements.',
+    placement: 'bottom',
+    spotlightPadding: 8,
+  },
+  {
+    id: 'transaction-input',
+    target: '[data-tour="transaction-input"]',
+    title: 'Natural Language Entry',
+    content: 'Simply type what happened in plain English! For example: "Paid $1000 rent with check 1234" or "Sold goods for $500 cash". Our AI will automatically create the proper journal entry.',
+    placement: 'bottom',
+    spotlightPadding: 10,
+  },
+  {
+    id: 'document-upload',
+    target: '[data-tour="document-upload"]',
+    title: 'Upload Receipts & Invoices',
+    content: 'Scan receipts, invoices, or bank statements using your camera. Our OCR technology extracts amounts, dates, and vendors automatically, then suggests the correct journal entries.',
+    placement: 'left',
+    spotlightPadding: 10,
+  },
+  {
+    id: 'journal-entries',
+    target: '[data-tour="journal-list"]',
+    title: 'Review Your Transactions',
+    content: 'All your journal entries appear here. Each entry shows debits and credits that must balance. You can edit, delete, or select multiple entries for bulk operations.',
+    placement: 'top',
+    spotlightPadding: 12,
+  },
+  {
+    id: 'accounts-tab',
+    target: '[data-tour="accounts-tab"]',
+    title: 'Manage Chart of Accounts',
+    content: 'Click here to set up your chart of accounts. You can create accounts manually, import from CSV/Excel, or use KPMG-recommended templates for different accounting standards (GAAP, IFRS, MFRS).',
+    placement: 'bottom',
+    spotlightPadding: 8,
+  },
+  {
+    id: 'reports-tab',
+    target: '[data-tour="reports-tab"]',
+    title: 'Generate Financial Reports',
+    content: 'Access comprehensive reports including Trial Balance, General Ledger, and Account Activity. Export to CSV or PDF for sharing and compliance.',
+    placement: 'bottom',
+    spotlightPadding: 8,
+  },
+]

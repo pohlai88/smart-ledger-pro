@@ -73,7 +73,7 @@ export function JournalEntryList({ entries, accounts, onDeleteEntry, onBulkDelet
   }
 
   return (
-    <Card>
+    <Card data-tour="journal-list">
       <CardHeader>
         <div className="flex items-center justify-between">
           <div>

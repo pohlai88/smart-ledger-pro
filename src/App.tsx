@@ -1,21 +1,39 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useKV } from '@github/spark/hooks'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Button } from '@/components/ui/button'
 import { Toaster } from '@/components/ui/sonner'
 import { toast } from 'sonner'
-import { Calculator, Table, ArrowsLeftRight, FileArrowDown } from '@phosphor-icons/react'
+import { Calculator, Table, ArrowsLeftRight, FileArrowDown, Question } from '@phosphor-icons/react'
 import type { Account, JournalEntry, AccountMapping, AIAuditLog } from '@/lib/types'
 import { TransactionEntry } from '@/components/transaction/TransactionEntry'
 import { ChartOfAccounts } from '@/components/accounts/ChartOfAccounts'
 import { AccountMappingView } from '@/components/mapping/AccountMappingView'
 import { ReportsView } from '@/components/reports/ReportsView'
 import { assertInvariants } from '@/lib/ledger-invariants'
+import { OnboardingTour } from '@/components/onboarding/OnboardingTour'
+import { WelcomeDialog } from '@/components/onboarding/WelcomeDialog'
+import { ledgerAITourSteps } from '@/components/onboarding/tour-steps'
 
 function App() {
   const [accounts, setAccounts] = useKV<Account[]>('accounts', [])
   const [entries, setEntries] = useKV<JournalEntry[]>('journal-entries', [])
   const [mappings, setMappings] = useKV<AccountMapping[]>('account-mappings', [])
   const [aiLogs, setAiLogs] = useKV<AIAuditLog[]>('ai-audit-logs', [])
+  const [hasCompletedTour, setHasCompletedTour] = useKV<boolean>('onboarding-completed', false)
+  
+  const [showWelcome, setShowWelcome] = useState(false)
+  const [isTourOpen, setIsTourOpen] = useState(false)
+  const [activeTab, setActiveTab] = useState('transactions')
+
+  useEffect(() => {
+    if (!hasCompletedTour) {
+      const timer = setTimeout(() => {
+        setShowWelcome(true)
+      }, 500)
+      return () => clearTimeout(timer)
+    }
+  }, [hasCompletedTour])
   
   const safeSetEntries = (updater: (current: JournalEntry[]) => JournalEntry[]) => {
     setEntries((current) => {
@@ -39,30 +57,67 @@ function App() {
   const addAuditLog = (log: AIAuditLog) => {
     setAiLogs((current) => [log, ...(current || [])].slice(0, 1000))
   }
-  
-  const [activeTab, setActiveTab] = useState('transactions')
+
+  const handleTourComplete = () => {
+    setIsTourOpen(false)
+    setHasCompletedTour(true)
+    toast.success('Tour completed! You can replay it anytime from the "How to Use" button.')
+  }
+
+  const handleTourClose = () => {
+    setIsTourOpen(false)
+    setHasCompletedTour(true)
+  }
+
+  const handleStartTour = () => {
+    setShowWelcome(false)
+    setTimeout(() => {
+      setIsTourOpen(true)
+    }, 300)
+  }
+
+  const handleSkipWelcome = () => {
+    setShowWelcome(false)
+    setHasCompletedTour(true)
+  }
+
+  const handleRestartTour = () => {
+    setActiveTab('transactions')
+    setTimeout(() => {
+      setIsTourOpen(true)
+    }, 300)
+  }
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b border-border bg-card">
+      <header className="border-b border-border bg-card" data-tour="header">
         <div className="container mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-3xl font-semibold text-foreground tracking-tight">Ledger AI</h1>
               <p className="text-sm text-muted-foreground mt-1">Intelligent Accounting System</p>
             </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleRestartTour}
+              className="gap-2"
+            >
+              <Question className="w-4 h-4" />
+              <span className="hidden sm:inline">How to Use</span>
+            </Button>
           </div>
         </div>
       </header>
 
       <main className="container mx-auto px-6 py-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-4" data-tour="tabs">
             <TabsTrigger value="transactions" className="gap-2">
               <Calculator className="w-4 h-4" />
               <span className="hidden sm:inline">Transactions</span>
             </TabsTrigger>
-            <TabsTrigger value="accounts" className="gap-2">
+            <TabsTrigger value="accounts" className="gap-2" data-tour="accounts-tab">
               <Table className="w-4 h-4" />
               <span className="hidden sm:inline">Chart of Accounts</span>
             </TabsTrigger>
@@ -70,7 +125,7 @@ function App() {
               <ArrowsLeftRight className="w-4 h-4" />
               <span className="hidden sm:inline">Account Mapping</span>
             </TabsTrigger>
-            <TabsTrigger value="reports" className="gap-2">
+            <TabsTrigger value="reports" className="gap-2" data-tour="reports-tab">
               <FileArrowDown className="w-4 h-4" />
               <span className="hidden sm:inline">Reports</span>
             </TabsTrigger>
@@ -127,6 +182,19 @@ function App() {
           </TabsContent>
         </Tabs>
       </main>
+
+      <WelcomeDialog
+        isOpen={showWelcome}
+        onStartTour={handleStartTour}
+        onSkip={handleSkipWelcome}
+      />
+
+      <OnboardingTour
+        steps={ledgerAITourSteps}
+        isOpen={isTourOpen}
+        onClose={handleTourClose}
+        onComplete={handleTourComplete}
+      />
 
       <Toaster />
     </div>

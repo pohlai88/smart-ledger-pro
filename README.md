@@ -9,7 +9,18 @@
 
 Ledger AI is a modern, AI-powered double-entry accounting system that makes financial record-keeping accessible, accurate, and educational. Built with production-grade validation, comprehensive audit trails, and intelligent automation, it serves as both a learning platform and a professional accounting tool.
 
+**New users are automatically greeted with an interactive guided tour** that highlights key features with spotlight effects and step-by-step instructions. The tour can be replayed anytime using the "How to Use" button in the header.
+
 ## ✨ Key Features
+
+### 🎓 Interactive Onboarding Tour
+**First-time users get a guided walkthrough of all major features:**
+- **Automatic Launch**: Tour starts automatically on first visit (with skip option)
+- **Spotlight Highlighting**: Key UI elements are highlighted with animated cursor pointers
+- **Step-by-Step Guidance**: Clear explanations of transactions, accounts, document upload, and reports
+- **Replay Anytime**: Click "How to Use" button to restart the tour whenever needed
+- **Progress Tracking**: Visual progress indicator shows tour completion status
+- **Smart Persistence**: Tour completion state is saved to avoid repetition
 
 ### 📊 Chart of Accounts Management
 - **Multi-Standard Support**: Full support for IFRS, GAAP, and MFRS accounting standards
@@ -391,6 +402,7 @@ See LICENSE file for details.
 
 ### Documentation
 - [PRD.md](./PRD.md) - Product requirements and design specifications
+- [ONBOARDING_GUIDE.md](./ONBOARDING_GUIDE.md) - Detailed guide for the interactive tour system
 - [SECURITY.md](./SECURITY.md) - Security policies and practices
 - [CODE_AUDIT_HARDENING.md](./CODE_AUDIT_HARDENING.md) - Security audit details
 
