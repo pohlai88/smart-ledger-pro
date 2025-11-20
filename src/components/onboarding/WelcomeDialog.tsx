@@ -1,5 +1,4 @@
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
 import {
   Dialog,
   DialogContent,
@@ -8,19 +7,18 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Sparkle, X, Books, Cursor } from '@phosphor-icons/react'
+import { Sparkle, X, Books } from '@phosphor-icons/react'
 
 interface WelcomeDialogProps {
   isOpen: boolean
-  onStartWizard: () => void
-  onStartTour: () => void
+  onStart: () => void
   onSkip: () => void
 }
 
-export function WelcomeDialog({ isOpen, onStartWizard, onStartTour, onSkip }: WelcomeDialogProps) {
+export function WelcomeDialog({ isOpen, onStart, onSkip }: WelcomeDialogProps) {
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onSkip()}>
-      <DialogContent className="sm:max-w-[560px]">
+      <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
           <div className="flex items-center gap-3 mb-2">
             <div className="p-3 rounded-full bg-primary/10">
@@ -31,41 +29,21 @@ export function WelcomeDialog({ isOpen, onStartWizard, onStartTour, onSkip }: We
           <DialogDescription className="text-base leading-relaxed pt-2">
             We've built an intelligent accounting system that helps you record transactions,
             manage accounts, and generate reports—all powered by AI.
-            <br /><br />
-            Choose how you'd like to get started:
           </DialogDescription>
         </DialogHeader>
         
-        <div className="grid gap-3 py-4">
+        <div className="py-4">
           <button
-            onClick={onStartWizard}
-            className="flex items-start gap-4 p-4 rounded-lg border-2 border-primary/30 bg-primary/5 hover:border-primary/50 hover:bg-primary/10 transition-colors text-left group"
+            onClick={onStart}
+            className="w-full flex items-start gap-4 p-4 rounded-lg border-2 border-primary/30 bg-primary/5 hover:border-primary/50 hover:bg-primary/10 transition-colors text-left group"
           >
             <div className="p-2 rounded-lg bg-primary/20 group-hover:bg-primary/30 transition-colors">
               <Books className="w-6 h-6 text-primary" weight="duotone" />
             </div>
             <div className="flex-1">
-              <div className="flex items-center gap-2 mb-1">
-                <div className="font-semibold text-foreground">Interactive Tutorial</div>
-                <Badge variant="secondary" className="text-xs">Recommended</Badge>
-              </div>
+              <div className="font-semibold text-foreground mb-1">Start Interactive Tutorial</div>
               <div className="text-sm text-muted-foreground">
                 Learn by doing with an interactive walkthrough of key features and try real examples
-              </div>
-            </div>
-          </button>
-
-          <button
-            onClick={onStartTour}
-            className="flex items-start gap-4 p-4 rounded-lg border-2 border-border hover:border-secondary/50 hover:bg-accent/50 transition-colors text-left group"
-          >
-            <div className="p-2 rounded-lg bg-secondary/10 group-hover:bg-secondary/20 transition-colors">
-              <Cursor className="w-6 h-6 text-secondary" weight="duotone" />
-            </div>
-            <div className="flex-1">
-              <div className="font-semibold text-foreground mb-1">Quick Tour</div>
-              <div className="text-sm text-muted-foreground">
-                Explore the interface with tooltips that highlight and explain each feature
               </div>
             </div>
           </button>

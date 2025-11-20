@@ -13,9 +13,7 @@ import { ReportsView } from '@/components/reports/ReportsView'
 import { assertInvariants } from '@/lib/ledger-invariants'
 import { Onboarding } from '@/components/onboarding/Onboarding'
 import { WelcomeDialog } from '@/components/onboarding/WelcomeDialog'
-import { OnboardingChoiceDialog } from '@/components/onboarding/OnboardingChoiceDialog'
 import { createLedgerAIWizardSteps } from '@/components/onboarding/wizard-steps-new'
-import { ledgerAITourSteps } from '@/components/onboarding/tour-steps'
 
 function App() {
   const [accounts, setAccounts] = useKV<Account[]>('accounts', [])
@@ -25,8 +23,7 @@ function App() {
   const [hasCompletedTour, setHasCompletedTour] = useKV<boolean>('onboarding-completed', false)
   
   const [showWelcome, setShowWelcome] = useState(false)
-  const [showChoice, setShowChoice] = useState(false)
-  const [onboardingMode, setOnboardingMode] = useState<'wizard' | 'tour' | null>(null)
+  const [showOnboarding, setShowOnboarding] = useState(false)
   const [activeTab, setActiveTab] = useState('transactions')
 
   useEffect(() => {
@@ -62,31 +59,21 @@ function App() {
   }
 
   const handleOnboardingComplete = () => {
-    setOnboardingMode(null)
+    setShowOnboarding(false)
     setHasCompletedTour(true)
-    toast.success('Tutorial completed! You can replay it anytime from the "How to Use" button.')
+    toast.success('Tutorial completed!')
   }
 
   const handleOnboardingClose = () => {
-    setOnboardingMode(null)
+    setShowOnboarding(false)
     setHasCompletedTour(true)
   }
 
-  const handleStartWizard = () => {
+  const handleStartTutorial = () => {
     setShowWelcome(false)
-    setShowChoice(false)
     setActiveTab('transactions')
     setTimeout(() => {
-      setOnboardingMode('wizard')
-    }, 300)
-  }
-
-  const handleStartTour = () => {
-    setShowWelcome(false)
-    setShowChoice(false)
-    setActiveTab('transactions')
-    setTimeout(() => {
-      setOnboardingMode('tour')
+      setShowOnboarding(true)
     }, 300)
   }
 
@@ -95,8 +82,11 @@ function App() {
     setHasCompletedTour(true)
   }
 
-  const handleShowChoice = () => {
-    setShowChoice(true)
+  const handleShowTutorial = () => {
+    setActiveTab('transactions')
+    setTimeout(() => {
+      setShowOnboarding(true)
+    }, 300)
   }
 
   return (
@@ -111,7 +101,7 @@ function App() {
             <Button
               variant="outline"
               size="sm"
-              onClick={handleShowChoice}
+              onClick={handleShowTutorial}
               className="gap-2"
             >
               <Question className="w-4 h-4" />
@@ -196,23 +186,13 @@ function App() {
 
       <WelcomeDialog
         isOpen={showWelcome}
-        onStartWizard={handleStartWizard}
-        onStartTour={handleStartTour}
+        onStart={handleStartTutorial}
         onSkip={handleSkipWelcome}
       />
 
-      <OnboardingChoiceDialog
-        isOpen={showChoice}
-        onStartWizard={handleStartWizard}
-        onStartTour={handleStartTour}
-        onClose={() => setShowChoice(false)}
-      />
-
       <Onboarding
-        mode={onboardingMode || 'wizard'}
-        wizardSteps={createLedgerAIWizardSteps()}
-        tourSteps={ledgerAITourSteps}
-        isOpen={onboardingMode !== null}
+        steps={createLedgerAIWizardSteps()}
+        isOpen={showOnboarding}
         onClose={handleOnboardingClose}
         onComplete={handleOnboardingComplete}
       />
