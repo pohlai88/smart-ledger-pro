@@ -7,18 +7,19 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Sparkle, X } from '@phosphor-icons/react'
+import { Sparkle, X, Books, Cursor } from '@phosphor-icons/react'
 
 interface WelcomeDialogProps {
   isOpen: boolean
+  onStartWizard: () => void
   onStartTour: () => void
   onSkip: () => void
 }
 
-export function WelcomeDialog({ isOpen, onStartTour, onSkip }: WelcomeDialogProps) {
+export function WelcomeDialog({ isOpen, onStartWizard, onStartTour, onSkip }: WelcomeDialogProps) {
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onSkip()}>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent className="sm:max-w-[560px]">
         <DialogHeader>
           <div className="flex items-center gap-3 mb-2">
             <div className="p-3 rounded-full bg-primary/10">
@@ -30,25 +31,50 @@ export function WelcomeDialog({ isOpen, onStartTour, onSkip }: WelcomeDialogProp
             We've built an intelligent accounting system that helps you record transactions,
             manage accounts, and generate reports—all powered by AI.
             <br /><br />
-            Would you like a quick tour to see what's possible? It only takes a minute and
-            you can skip or replay it anytime.
+            Choose how you'd like to get started:
           </DialogDescription>
         </DialogHeader>
-        <DialogFooter className="gap-2 sm:gap-0">
+        
+        <div className="grid gap-3 py-4">
+          <button
+            onClick={onStartWizard}
+            className="flex items-start gap-4 p-4 rounded-lg border-2 border-border hover:border-primary/50 hover:bg-accent/50 transition-colors text-left group"
+          >
+            <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
+              <Books className="w-6 h-6 text-primary" weight="duotone" />
+            </div>
+            <div className="flex-1">
+              <div className="font-semibold text-foreground mb-1">Feature Overview</div>
+              <div className="text-sm text-muted-foreground">
+                Learn about the key features through an illustrated walkthrough with examples
+              </div>
+            </div>
+          </button>
+
+          <button
+            onClick={onStartTour}
+            className="flex items-start gap-4 p-4 rounded-lg border-2 border-border hover:border-primary/50 hover:bg-accent/50 transition-colors text-left group"
+          >
+            <div className="p-2 rounded-lg bg-secondary/10 group-hover:bg-secondary/20 transition-colors">
+              <Cursor className="w-6 h-6 text-secondary" weight="duotone" />
+            </div>
+            <div className="flex-1">
+              <div className="font-semibold text-foreground mb-1">Interactive Page Tour</div>
+              <div className="text-sm text-muted-foreground">
+                Explore the actual interface with guided tooltips highlighting each feature
+              </div>
+            </div>
+          </button>
+        </div>
+
+        <DialogFooter>
           <Button
-            variant="outline"
+            variant="ghost"
             onClick={onSkip}
             className="gap-2"
           >
             <X className="w-4 h-4" />
             Skip for Now
-          </Button>
-          <Button
-            onClick={onStartTour}
-            className="gap-2"
-          >
-            <Sparkle className="w-4 h-4" />
-            Start Tour
           </Button>
         </DialogFooter>
       </DialogContent>

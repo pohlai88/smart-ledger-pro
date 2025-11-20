@@ -115,7 +115,7 @@ export function DocumentImport({ accounts, onAddEntry, onAuditLog }: DocumentImp
           className="hidden"
         />
 
-        <div className="border-2 border-dashed border-border rounded-lg p-8 text-center hover:border-primary/50 transition-colors">
+        <div className="border-2 border-dashed border-border rounded-lg p-8 text-center hover:border-primary/50 transition-colors" data-tour="document-upload">
           <div className="space-y-4">
             <div className="flex justify-center">
               <div className="p-3 rounded-full bg-primary/10">
