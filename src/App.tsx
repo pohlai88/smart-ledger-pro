@@ -124,7 +124,7 @@ function App() {
       <main className="container mx-auto px-6 py-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           <TabsList className="grid w-full grid-cols-4" data-tour="tabs">
-            <TabsTrigger value="transactions" className="gap-2">
+            <TabsTrigger value="transactions" className="gap-2" data-tour="transactions-tab">
               <Calculator className="w-4 h-4" />
               <span className="hidden sm:inline">Transactions</span>
             </TabsTrigger>
@@ -132,7 +132,7 @@ function App() {
               <Table className="w-4 h-4" />
               <span className="hidden sm:inline">Chart of Accounts</span>
             </TabsTrigger>
-            <TabsTrigger value="mapping" className="gap-2">
+            <TabsTrigger value="mapping" className="gap-2" data-tour="mapping-tab">
               <ArrowsLeftRight className="w-4 h-4" />
               <span className="hidden sm:inline">Account Mapping</span>
             </TabsTrigger>

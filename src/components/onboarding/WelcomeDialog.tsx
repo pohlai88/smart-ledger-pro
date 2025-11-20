@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
 import {
   Dialog,
   DialogContent,
@@ -38,30 +39,33 @@ export function WelcomeDialog({ isOpen, onStartWizard, onStartTour, onSkip }: We
         <div className="grid gap-3 py-4">
           <button
             onClick={onStartWizard}
-            className="flex items-start gap-4 p-4 rounded-lg border-2 border-border hover:border-primary/50 hover:bg-accent/50 transition-colors text-left group"
+            className="flex items-start gap-4 p-4 rounded-lg border-2 border-primary/30 bg-primary/5 hover:border-primary/50 hover:bg-primary/10 transition-colors text-left group"
           >
-            <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
+            <div className="p-2 rounded-lg bg-primary/20 group-hover:bg-primary/30 transition-colors">
               <Books className="w-6 h-6 text-primary" weight="duotone" />
             </div>
             <div className="flex-1">
-              <div className="font-semibold text-foreground mb-1">Feature Overview</div>
+              <div className="flex items-center gap-2 mb-1">
+                <div className="font-semibold text-foreground">Interactive Product Tour</div>
+                <Badge variant="secondary" className="text-xs">Recommended</Badge>
+              </div>
               <div className="text-sm text-muted-foreground">
-                Learn about the key features through an illustrated walkthrough with examples
+                Follow a step-by-step guide that highlights real UI elements and walks you through each feature
               </div>
             </div>
           </button>
 
           <button
             onClick={onStartTour}
-            className="flex items-start gap-4 p-4 rounded-lg border-2 border-border hover:border-primary/50 hover:bg-accent/50 transition-colors text-left group"
+            className="flex items-start gap-4 p-4 rounded-lg border-2 border-border hover:border-secondary/50 hover:bg-accent/50 transition-colors text-left group"
           >
             <div className="p-2 rounded-lg bg-secondary/10 group-hover:bg-secondary/20 transition-colors">
               <Cursor className="w-6 h-6 text-secondary" weight="duotone" />
             </div>
             <div className="flex-1">
-              <div className="font-semibold text-foreground mb-1">Interactive Page Tour</div>
+              <div className="font-semibold text-foreground mb-1">Quick Self-Guided Tour</div>
               <div className="text-sm text-muted-foreground">
-                Explore the actual interface with guided tooltips highlighting each feature
+                Explore the interface at your own pace with tooltips explaining each section
               </div>
             </div>
           </button>

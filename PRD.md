@@ -13,11 +13,15 @@ A comprehensive accounting application that combines intelligent transaction pro
 ## Essential Features
 
 ### First-Time User Onboarding with Guided Tour
-- **Functionality**: Interactive guided tour with spotlight overlay highlighting key UI elements with animated cursor pointers, step-by-step tooltips, and progress tracking. Automatically launches on first visit with option to replay anytime via "How to Use" button
-- **Purpose**: Reduces learning curve and helps new users quickly understand the system's capabilities without external documentation
-- **Trigger**: Automatically starts on first application load (800ms delay); manually triggered by clicking "How to Use" button in header
-- **Progression**: Welcome message → Tab navigation explanation → Natural language input demo → Document upload feature → Journal entries list → Chart of Accounts overview → Reports overview → Completion with success message
-- **Success criteria**: Users complete tour or skip intentionally, tour state persists (doesn't repeat), spotlight effects highlight correct elements, tooltips are readable and positioned correctly, "How to Use" button successfully relaunches tour
+- **Functionality**: Modern SaaS-style interactive onboarding with two modes: (1) **Interactive Product Tour** - A step-by-step wizard that spotlights real UI elements with contextual tooltips positioned near each feature, allowing users to see and understand the actual interface as they learn. (2) **Quick Self-Guided Tour** - Similar spotlight-based tour but more condensed, allowing users to navigate at their own pace. Both modes highlight real elements with animated borders and darkened overlays (spotlight effect) like Notion, Linear, and Loom.
+- **Purpose**: Reduces learning curve by teaching users directly on the real interface rather than showing abstract illustrations, following modern best practices where users learn by doing and seeing actual UI elements
+- **Trigger**: Automatically starts on first application load (500ms delay) with a welcome dialog offering two tour options; manually triggered anytime by clicking "How to Use" button in header
+- **Progression**: 
+  - Welcome dialog with choice between Interactive Tour (recommended) or Quick Tour
+  - Interactive Tour: Welcome message (center) → Tabs navigation spotlight → Natural language input spotlight with action hint → Document upload tab spotlight → Journal entries list spotlight → Chart of Accounts tab spotlight with click hint → Account Mapping tab spotlight → Reports tab spotlight → Completion message (center)
+  - Quick Tour: Same progression but more condensed explanations
+  - Each step shows: Progress bar, step counter (e.g., "Step 3 of 9"), previous/next navigation, skip tour option, and clickable step indicators
+- **Success criteria**: Users complete tour or skip intentionally, tour state persists (doesn't repeat unless manually triggered), spotlight effects properly highlight elements with animated glowing borders, tooltips are positioned intelligently (avoiding screen edges), the "How to Use" button successfully relaunches either tour mode, users can navigate between steps freely, and the interface remains partially visible through the semi-transparent overlay
 
 ### Chart of Accounts Management
 - **Functionality**: Create, import (CSV/Excel), and organize hierarchical chart of accounts with support for multiple accounting standards (IFRS/GAAP/MFRS) with KPMG-recommended templates
