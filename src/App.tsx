@@ -4,12 +4,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
 import { Toaster } from '@/components/ui/sonner'
 import { toast } from 'sonner'
-import { Calculator, Table, ArrowsLeftRight, FileArrowDown, Question } from '@phosphor-icons/react'
+import { Calculator, Table, ArrowsLeftRight, FileArrowDown, Question, Flask } from '@phosphor-icons/react'
 import type { Account, JournalEntry, AccountMapping, AIAuditLog, AccountingPeriod } from '@/lib/types'
 import { TransactionEntry } from '@/components/transaction/TransactionEntry'
 import { ChartOfAccounts } from '@/components/accounts/ChartOfAccounts'
 import { AccountMappingView } from '@/components/mapping/AccountMappingView'
 import { ReportsView } from '@/components/reports/ReportsView'
+import { SSTTestRunner } from '@/components/testing/SSTTestRunner'
 import { assertInvariants } from '@/lib/ledger-invariants'
 import { Onboarding } from '@/components/onboarding/Onboarding'
 import { WelcomeDialog } from '@/components/onboarding/WelcomeDialog'
@@ -123,7 +124,7 @@ function App() {
 
       <main className="container mx-auto px-6 py-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4" data-tour="tabs">
+          <TabsList className="grid w-full grid-cols-5" data-tour="tabs">
             <TabsTrigger value="transactions" className="gap-2" data-tour="transactions-tab">
               <Calculator className="w-4 h-4" />
               <span className="hidden sm:inline">Transactions</span>
@@ -139,6 +140,10 @@ function App() {
             <TabsTrigger value="reports" className="gap-2" data-tour="reports-tab">
               <FileArrowDown className="w-4 h-4" />
               <span className="hidden sm:inline">Reports</span>
+            </TabsTrigger>
+            <TabsTrigger value="testing" className="gap-2">
+              <Flask className="w-4 h-4" />
+              <span className="hidden sm:inline">SST Tests</span>
             </TabsTrigger>
           </TabsList>
 
@@ -207,6 +212,10 @@ function App() {
 
           <TabsContent value="reports" className="space-y-6">
             <ReportsView accounts={accounts} entries={entries} mappings={mappings} />
+          </TabsContent>
+
+          <TabsContent value="testing" className="space-y-6">
+            <SSTTestRunner accounts={accounts} />
           </TabsContent>
         </Tabs>
       </main>
