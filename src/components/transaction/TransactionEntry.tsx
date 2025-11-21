@@ -171,7 +171,9 @@ export function TransactionEntry({ accounts, entries, accountingPeriods = [], on
       toast.success(`AI identified accounts (${suggestion.confidence}% confidence)`)
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Failed to analyze transaction'
-      console.error('Transaction parsing error details:', error)
+      if (import.meta.env.DEV) {
+        console.error('Transaction parsing error details:', error)
+      }
       
       let userFriendlyMessage = 'Please check your description and try again.'
       

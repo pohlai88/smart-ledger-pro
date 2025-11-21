@@ -25,6 +25,9 @@ dist-ssr
 *.sw?
 
 .env
+.env.local
+.env.production
+.env.development
 **/agent-eval-report*
 packages
 pids
@@ -32,3 +35,8 @@ pids
 .devcontainer/
 
 .spark-workbench-id
+.spark-initial-sha
+
+# Vercel
+.vercel
+.vercel.json

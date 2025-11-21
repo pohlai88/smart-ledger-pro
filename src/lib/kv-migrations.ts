@@ -58,7 +58,9 @@ export function migrateKVData<T>(
       try {
         data = migrate(data)
       } catch (error) {
-        console.error(`Migration from version ${version} failed:`, error)
+        if (import.meta.env.DEV) {
+          console.error(`Migration from version ${version} failed:`, error)
+        }
         return DEFAULT_STATE[key] as T
       }
     }

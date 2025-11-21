@@ -288,7 +288,9 @@ export function AccuracyDemo({ accounts }: AccuracyDemoProps) {
         toast.success(`Completed: ${scenario.name}`)
       } catch (error) {
         toast.error(`Failed: ${scenario.name}`)
-        console.error(error)
+        if (import.meta.env.DEV) {
+          console.error(error)
+        }
       }
       await new Promise(resolve => setTimeout(resolve, 500))
     }
@@ -319,7 +321,9 @@ export function AccuracyDemo({ accounts }: AccuracyDemoProps) {
       toast.success(`Test completed: ${scenario.name}`)
     } catch (error) {
       toast.error(`Test failed: ${scenario.name}`)
-      console.error(error)
+      if (import.meta.env.DEV) {
+        console.error(error)
+      }
     }
 
     setCurrentScenario(null)

@@ -1,8 +1,22 @@
-/// <reference path="../vite-end.d.ts" />
-import "@github/spark/spark"
+// Conditionally import Spark only if available (for Spark environment)
+// This import is optional and won't break if Spark is not available
+try {
+  if (typeof window !== 'undefined' && (window as unknown as Record<string, unknown>).spark) {
+    // Dynamic import - only loads if Spark is available
+    // @ts-expect-error - Optional dependency, may not be available in Vercel
+    import("@github/spark/spark").catch(() => {
+      // Ignore if Spark is not available (expected in Vercel deployment)
+    })
+  }
+} catch {
+  // Spark not available - will use Vercel API instead
+}
+
+import { callLLM } from './spark-adapter'
 import type { Account, TransactionSuggestion, AccountMapping, AIAuditLog } from './types'
 import { calculateStringSimilarity, generateId } from './accounting'
 import { parseAIResponse, AITransactionResponseSchema } from './schemas'
+import type { z } from 'zod'
 import { getMFRSReferenceForAccount } from './mfrs-references'
 
 export async function parseNaturalLanguageTransaction(
@@ -10,10 +24,10 @@ export async function parseNaturalLanguageTransaction(
   accounts: Account[],
   onAuditLog?: (log: AIAuditLog) => void
 ): Promise<TransactionSuggestion> {
-  const accountsContext = accounts.map(acc => 
+  const accountsContext = accounts.map(acc =>
     `${acc.code} - ${acc.name} (${acc.type})`
   ).join('\n')
-  
+
   const promptText = `You are a Chartered Accountant with expertise in Malaysian Financial Reporting Standards (MFRS) and KPMG accounting guidelines. Parse this transaction and identify the appropriate accounts with proper technical references.
 
 Transaction: "${description}"
@@ -121,34 +135,38 @@ MANDATORY REQUIREMENTS:
 - ALL fields in the example structure must be present`
 
   const model = 'gpt-4o'
-  
+
   try {
-    const rawResponse = await window.spark.llm(promptText, model, true)
-    
-    console.log('AI Raw Response:', rawResponse)
-    
-    const parsed = parseAIResponse(rawResponse, AITransactionResponseSchema)
-    
-    console.log('AI Parsed Response:', parsed)
-    
+    const rawResponse = await callLLM(promptText, model, true)
+
+    if (import.meta.env.DEV) {
+      console.log('AI Raw Response:', rawResponse)
+    }
+
+    const parsed = parseAIResponse(rawResponse, AITransactionResponseSchema) as z.infer<typeof AITransactionResponseSchema>
+
+    if (import.meta.env.DEV) {
+      console.log('AI Parsed Response:', parsed)
+    }
+
     const lines = parsed.lines.map((line) => {
       const account = accounts.find(acc => acc.code === line.accountCode)
       if (!account) {
         throw new Error(`AI suggested invalid account code: ${line.accountCode}`)
       }
-      
+
       const mfrsData = getMFRSReferenceForAccount(
         account.code,
         account.name,
         account.type,
         description
       )
-      
+
       const lineMfrs = line.mfrsReference || mfrsData.mfrsReference
       const lineReasoning = line.reasoning || mfrsData.reasoning
       const lineConfidence = line.lineConfidence || mfrsData.confidence
       const lineKpmg = line.kpmgDisclosure || mfrsData.kpmgDisclosure
-      
+
       return {
         accountId: account.id,
         accountCode: account.code,
@@ -162,14 +180,14 @@ MANDATORY REQUIREMENTS:
         kpmgDisclosure: lineKpmg
       }
     })
-    
+
     const suggestion: TransactionSuggestion = {
       description,
       lines,
       reasoning: parsed.reasoning,
       confidence: parsed.confidence
     }
-    
+
     if (onAuditLog) {
       onAuditLog({
         id: generateId(),
@@ -182,7 +200,7 @@ MANDATORY REQUIREMENTS:
         confidence: parsed.confidence
       })
     }
-    
+
     return suggestion
   } catch (error) {
     if (onAuditLog) {
@@ -198,7 +216,7 @@ MANDATORY REQUIREMENTS:
         notes: error instanceof Error ? error.message : 'Failed to parse transaction'
       })
     }
-    
+
     const errorMessage = error instanceof Error ? error.message : 'Failed to parse transaction'
     throw new Error(`Transaction parsing failed: ${errorMessage}`)
   }
@@ -213,11 +231,13 @@ export async function suggestAccountMappings(
     try {
       return await suggestAccountMappingsAI(oldAccounts, newAccounts)
     } catch (error) {
-      console.warn('AI mapping failed, falling back to string similarity:', error)
+      if (import.meta.env.DEV) {
+        console.warn('AI mapping failed, falling back to string similarity:', error)
+      }
       return suggestAccountMappingsFallback(oldAccounts, newAccounts)
     }
   }
-  
+
   return suggestAccountMappingsFallback(oldAccounts, newAccounts)
 }
 
@@ -226,29 +246,29 @@ function suggestAccountMappingsFallback(
   newAccounts: Account[]
 ): AccountMapping[] {
   const mappings: AccountMapping[] = []
-  
+
   for (const oldAccount of oldAccounts) {
     let bestMatch: Account | null = null
     let bestScore = 0
-    
+
     for (const newAccount of newAccounts) {
       const nameScore = calculateStringSimilarity(oldAccount.name, newAccount.name)
       const codeScore = calculateStringSimilarity(oldAccount.code, newAccount.code)
-      
-      const typeMatch = oldAccount.type && 
+
+      const typeMatch = oldAccount.type &&
         oldAccount.type.toLowerCase().includes(newAccount.type.toLowerCase())
-      
+
       let totalScore = (nameScore * 0.6) + (codeScore * 0.4)
       if (typeMatch) {
         totalScore += 10
       }
-      
+
       if (totalScore > bestScore) {
         bestScore = totalScore
         bestMatch = newAccount
       }
     }
-    
+
     if (bestMatch && bestScore >= 40) {
       mappings.push({
         id: generateId(),
@@ -263,7 +283,7 @@ function suggestAccountMappingsFallback(
       })
     }
   }
-  
+
   return mappings
 }
 
@@ -273,22 +293,22 @@ async function suggestAccountMappingsAI(
 ): Promise<AccountMapping[]> {
   const BATCH_SIZE = 15
   const batches: Array<typeof oldAccounts> = []
-  
+
   for (let i = 0; i < oldAccounts.length; i += BATCH_SIZE) {
     batches.push(oldAccounts.slice(i, i + BATCH_SIZE))
   }
-  
+
   const allMappings: AccountMapping[] = []
-  
+
   for (const batch of batches) {
-    const accountsContext = newAccounts.map(acc => 
+    const accountsContext = newAccounts.map(acc =>
       `ID: ${acc.id} | Code: ${acc.code} | Name: ${acc.name} | Type: ${acc.type} | Category: ${acc.category || 'N/A'}`
     ).join('\n')
-    
+
     const oldAccountsContext = batch.map(acc =>
       `Code: ${acc.code} | Name: ${acc.name} | Type: ${acc.type || 'Unknown'}`
     ).join('\n')
-    
+
     const promptText = `You are a Chartered Accountant expert in account mapping and chart of accounts migration.
 
 OLD ACCOUNTS TO MAP:
@@ -341,16 +361,23 @@ Return a JSON object with this EXACT structure:
 }
 
 Return ONLY valid JSON, no other text.`
-    
+
     try {
-      const response = await window.spark.llm(promptText, 'gpt-4o', true)
-      const parsed = JSON.parse(response)
-      
+      const response = await callLLM(promptText, 'gpt-4o', true)
+      const parsed = JSON.parse(response) as {
+        mappings?: Array<{
+          oldAccountCode: string
+          matchedNewAccountId: string
+          confidence?: number
+          reasoning?: string
+        }>
+      }
+
       if (parsed.mappings && Array.isArray(parsed.mappings)) {
         for (const mapping of parsed.mappings) {
           const oldAcc = batch.find(a => a.code === mapping.oldAccountCode)
           const newAcc = newAccounts.find(a => a.id === mapping.matchedNewAccountId)
-          
+
           if (oldAcc && newAcc) {
             allMappings.push({
               id: generateId(),
@@ -367,12 +394,14 @@ Return ONLY valid JSON, no other text.`
         }
       }
     } catch (error) {
-      console.error('Error processing batch:', error)
+      if (import.meta.env.DEV) {
+        console.error('Error processing batch:', error)
+      }
       const fallbackBatch = suggestAccountMappingsFallback(batch, newAccounts)
       allMappings.push(...fallbackBatch)
     }
   }
-  
+
   return allMappings
 }
 
@@ -381,10 +410,10 @@ export async function explainJournalEntry(
   lines: Array<{ accountName: string; accountType: string; debit: number; credit: number }>,
   onAuditLog?: (log: AIAuditLog) => void
 ): Promise<string> {
-  const linesContext = lines.map(line => 
+  const linesContext = lines.map(line =>
     `${line.accountName} (${line.accountType}): Debit ${line.debit}, Credit ${line.credit}`
   ).join('\n')
-  
+
   const promptText = `Explain this journal entry in simple terms for an accounting student:
 
 Transaction: "${description}"
@@ -395,11 +424,11 @@ ${linesContext}
 Provide a clear, educational explanation of why each account is debited or credited based on accounting principles. Keep it under 100 words.`
 
   const model = 'gpt-4o-mini'
-  
+
   try {
-    const explanation = await window.spark.llm(promptText, model, false)
+    const explanation = await callLLM(promptText, model, false)
     const result = explanation.trim()
-    
+
     if (onAuditLog) {
       onAuditLog({
         id: generateId(),
@@ -411,7 +440,7 @@ Provide a clear, educational explanation of why each account is debited or credi
         parsedResult: result
       })
     }
-    
+
     return result
   } catch (error) {
     if (onAuditLog) {
@@ -427,7 +456,7 @@ Provide a clear, educational explanation of why each account is debited or credi
         notes: error instanceof Error ? error.message : 'Failed to generate explanation'
       })
     }
-    
+
     return 'Unable to generate explanation at this time.'
   }
 }

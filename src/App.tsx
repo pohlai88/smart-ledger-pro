@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useKV } from '@github/spark/hooks'
+import { useKV } from '@/hooks/useStorage'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
 import { Toaster } from '@/components/ui/sonner'
@@ -23,13 +23,13 @@ function App() {
   const [aiLogsRaw, setAiLogs] = useKV<AIAuditLog[]>('ai-audit-logs', [])
   const [periodsRaw, setAccountingPeriods] = useKV<AccountingPeriod[]>('accounting-periods', [])
   const [hasCompletedTour, setHasCompletedTour] = useKV<boolean>('onboarding-completed', false)
-  
+
   const accounts = Array.isArray(accountsRaw) ? accountsRaw : []
   const entries = Array.isArray(entriesRaw) ? entriesRaw : []
   const mappings = Array.isArray(mappingsRaw) ? mappingsRaw : []
   const aiLogs = Array.isArray(aiLogsRaw) ? aiLogsRaw : []
   const accountingPeriods = Array.isArray(periodsRaw) ? periodsRaw : []
-  
+
   const [showWelcome, setShowWelcome] = useState(false)
   const [showOnboarding, setShowOnboarding] = useState(false)
   const [activeTab, setActiveTab] = useState('transactions')
@@ -42,12 +42,12 @@ function App() {
       return () => clearTimeout(timer)
     }
   }, [hasCompletedTour])
-  
+
   const safeSetEntries = (updater: (current: JournalEntry[]) => JournalEntry[]) => {
     setEntries((current) => {
       const safeArray = Array.isArray(current) ? current : []
       const updated = updater(safeArray)
-      
+
       if (updated.length > safeArray.length) {
         const newEntry = updated[0]
         try {
@@ -57,11 +57,11 @@ function App() {
           return safeArray
         }
       }
-      
+
       return updated
     })
   }
-  
+
   const addAuditLog = (log: AIAuditLog) => {
     setAiLogs((current) => {
       const safeArray = Array.isArray(current) ? current : []

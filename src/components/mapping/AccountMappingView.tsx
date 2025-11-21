@@ -110,7 +110,9 @@ export function AccountMappingView({ accounts, mappings, onUpdateMappings, onAud
             setProcessingProgress(100)
           } catch (error) {
             toast.error('Failed to generate mapping suggestions')
-            console.error('Mapping error:', error)
+            if (import.meta.env.DEV) {
+              console.error('Mapping error:', error)
+            }
           } finally {
             setTimeout(() => {
               setIsProcessing(false)
